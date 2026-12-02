@@ -1,5 +1,8 @@
 What changed about how this site chooses and ranks cards, and the major site milestones. Newest first.
 
+## 2026-12-02
+- Updated the bonus offer for the following card(s): Citi AAdvantage Platinum Select World Elite Mastercard.
+
 ## 2026-11-29
 - Updated the bonus offer for the following card(s): Citi Double Cash Card.
 
