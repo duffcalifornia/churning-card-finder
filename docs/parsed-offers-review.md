@@ -27,7 +27,7 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | Aer Lingus Visa Signature Card | 75,000 | - | - | $5,000 | 3 | - | - |  |
 | Iberia Visa Signature Card | 75,000 | - | - | $5,000 | 3 | - | - |  |
 | Disney Visa Card | - | $100 | - | - | - | - | - | awarded on approval, no spend requirement |
-| Disney Premier Visa Card | - | $300 | - | $500 | 3 | - | - |  |
+| Disney Premier Visa Card | - | $200 | - | - | - | - | - | awarded on approval, no spend requirement |
 | Disney Inspire Visa Card | - | $300 | - | - | - | - | - | awarded on approval, no spend requirement |
 | Prime Visa Credit Card | - | $200 | - | - | - | - | - | awarded on approval, no spend requirement |
 | Amazon Visa Credit Card | - | $60 | - | - | - | - | - | awarded on approval, no spend requirement |
@@ -43,8 +43,8 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | Southwest Rapid Rewards Premier Business Credit Card | 60,000 | - | - | $3,000 | 3 | - | - |  |
 | American Express Gold Card | 100,000 | - | - | $8,000 | 6 | - | yes |  |
 | Platinum Card | 175,000 | - | - | $12,000 | 6 | - | yes |  |
-| Blue Cash Everyday Card | - | $200 | - | $2,000 | 6 | - | yes |  |
-| Blue Cash Preferred Card | - | $300 | - | $3,000 | 6 | - | - |  |
+| Blue Cash Everyday Card | - | $200 | - | $2,000 | 6 | - | - |  |
+| Blue Cash Preferred Card | - | $300 | - | $3,000 | 6 | - | yes |  |
 | Delta SkyMiles Blue American Express Card | 10,000 | - | - | $1,000 | 6 | - | - |  |
 | Delta SkyMiles Gold American Express Card | 80,000 | - | - | $2,000 | 6 | - | yes |  |
 | Delta SkyMiles Platinum American Express Card | 90,000 | - | - | $3,000 | 6 | - | yes |  |
