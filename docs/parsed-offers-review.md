@@ -27,7 +27,7 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | Aer Lingus Visa Signature Card | 75,000 | - | - | $5,000 | 3 | - | - |  |
 | Iberia Visa Signature Card | 75,000 | - | - | $5,000 | 3 | - | - |  |
 | Disney Visa Card | - | $100 | - | - | - | - | - | awarded on approval, no spend requirement |
-| Disney Premier Visa Card | - | $200 | - | - | - | - | - | awarded on approval, no spend requirement |
+| Disney Premier Visa Card | - | $300 | - | $500 | 3 | - | - |  |
 | Disney Inspire Visa Card | - | $300 | - | - | - | - | - | awarded on approval, no spend requirement |
 | Prime Visa Credit Card | - | $200 | - | - | - | - | - | awarded on approval, no spend requirement |
 | Amazon Visa Credit Card | - | $60 | - | - | - | - | - | awarded on approval, no spend requirement |
