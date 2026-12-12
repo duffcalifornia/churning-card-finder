@@ -68,7 +68,7 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | Citi Strata Premier Card | 60,000 | - | - | $4,000 | 3 | - | - |  |
 | Citi Strata Elite Card | 75,000 | - | - | $6,000 | 3 | - | - |  |
 | Citi Strata Card | 20,000 | - | - | $1,000 | 3 | - | - |  |
-| Citi Double Cash Card | - | $200 | - | $500 | 3 | - | - |  |
+| Citi Double Cash Card | - | $200 | - | $750 | 3 | - | - |  |
 | Citi AAdvantage Platinum Select World Elite Mastercard | 80,000 | - | - | $3,500 | 4 | - | - |  |
 | Citi AAdvantage Executive World Elite Mastercard | 80,000 | - | - | $8,000 | 3 | - | - |  |
 | Citi AAdvantage Globe Mastercard | 60,000 | - | - | $4,000 | 3 | - | - |  |
