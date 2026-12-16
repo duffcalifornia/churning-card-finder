@@ -581,7 +581,7 @@
   "issuer": "chase",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "get a $150 Strike through $200 Amazon Gift Card instantly loaded into your Amazon account's Gift Card Balance on approval of your credit card application",
+  "sourceText": "get a $150 $200 Amazon Gift Card instantly loaded into your Amazon account's Gift Card Balance on approval of your credit card application",
   "seenOn": "2026-12-16",
   "parsed": {
    "kind": "standard",
@@ -605,7 +605,7 @@
   "issuer": "chase",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "Get a $50 Strike through $60 Amazon Gift Card instantly loaded into your Amazon account's Gift Card Balance on approval of your credit card application",
+  "sourceText": "Get a $50 $60 Amazon Gift Card instantly loaded into your Amazon account's Gift Card Balance on approval of your credit card application",
   "seenOn": "2026-12-16",
   "parsed": {
    "kind": "standard",
@@ -677,7 +677,7 @@
   "issuer": "chase",
   "cardKind": "business",
   "hasWelcomeOffer": true,
-  "sourceText": "Earn 150,000 200,000 points after you spend $30,000 on purchases in your first 6 months from account opening",
+  "sourceText": "Earn 150,000 strike through 200,000 points after you spend $30,000 on purchases in your first 6 months from account opening",
   "seenOn": "2026-12-16",
   "parsed": {
    "kind": "standard",
@@ -929,7 +929,7 @@
   "issuer": "amex",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "As High As $200 Cash Back 1 after you spend $2,000 in purchases on your new Card within the first 6 months of Card Membership",
+  "sourceText": "Earn $200 Cash Back after you spend $2,000 in purchases on your new Card in the first 6 months of Card Membership",
   "seenOn": "2026-12-16",
   "parsed": {
    "kind": "standard",
@@ -939,7 +939,7 @@
    "minSpend": 2000.0,
    "windowMonths": 6,
    "additionalTiers": [],
-   "ceiling": true,
+   "ceiling": false,
    "notes": [],
    "displayedAsCash": null
   },
@@ -951,7 +951,7 @@
   "issuer": "amex",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "As High As $300 Cash Back 1 after you spend $3,000 in purchases on your new Card within the first 6 months of Card Membership",
+  "sourceText": "Earn $300 Cash Back after you spend $3,000 in purchases on your new Card within the first 6 months of Card Membership",
   "seenOn": "2026-12-16",
   "parsed": {
    "kind": "standard",
@@ -961,7 +961,7 @@
    "minSpend": 3000.0,
    "windowMonths": 6,
    "additionalTiers": [],
-   "ceiling": true,
+   "ceiling": false,
    "notes": [],
    "displayedAsCash": null
   },
@@ -1844,7 +1844,7 @@
   "issuer": "wellsfargo",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "Earn 60,000 bonus points when you spend $4,000 in purchases in the first 3 months 1 - that\u2019s $600 toward your next trip $95 Annual Fee Important Credit Terms Apply now Offers may differ from time to time and depend on the marketing channel",
+  "sourceText": "Earn 60,000 bonus points when you spend $4,000 in purchases in the first 3 months 1 \u2013 that\u2019s $600 toward your next trip $95 Annual Fee Important credit terms Apply now Offers may differ from time to time and depend on the marketing channel",
   "seenOn": "2026-12-16",
   "parsed": {
    "kind": "standard",

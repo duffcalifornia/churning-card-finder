@@ -1148,8 +1148,7 @@
    "cashback"
   ],
   "welcomeBonus": {
-   "cashBack": 200.0,
-   "ceiling": true
+   "cashBack": 200.0
   },
   "typicalMinSpend": {
    "amount": 2000.0,
@@ -1179,8 +1178,7 @@
    "cashback"
   ],
   "welcomeBonus": {
-   "cashBack": 300.0,
-   "ceiling": true
+   "cashBack": 300.0
   },
   "typicalMinSpend": {
    "amount": 3000.0,
