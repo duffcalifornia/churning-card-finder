@@ -18,10 +18,10 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | IHG One Rewards Premier Credit Card | 140,000 | - | - | $3,000 | 3 | - | - |  |
 | IHG One Rewards Premier Select Credit Card | 150,000 | - | - | $4,000 | 3 | - | - |  |
 | IHG One Rewards Credit Card | 80,000 | - | - | $2,000 | 3 | - | - |  |
-| World of Hyatt Credit Card | - | - | 4 | $5,000 | 3 | - | - |  |
-| Southwest Rapid Rewards Plus Credit Card | 80,000 | - | - | $1,000 | 3 | - | - |  |
-| Southwest Rapid Rewards Premier Credit Card | 85,000 | - | - | $2,000 | 3 | - | - |  |
-| Southwest Rapid Rewards Priority Credit Card | 90,000 | - | - | $3,000 | 3 | - | - |  |
+| World of Hyatt Credit Card | 30,000 | - | - | $3,000 | 3 | - | - | REVIEW: counted the first part only (the rest depends on further bonus spending) |
+| Southwest Rapid Rewards Plus Credit Card | 50,000 | - | - | $1,000 | 3 | - | - |  |
+| Southwest Rapid Rewards Premier Credit Card | 55,000 | - | - | $1,500 | 3 | - | - |  |
+| Southwest Rapid Rewards Priority Credit Card | 60,000 | - | - | $2,000 | 3 | - | - |  |
 | Air Canada Aeroplan Card | 60,000 | - | - | $3,000 | 3 | - | - |  |
 | British Airways Visa Signature Card | 75,000 | - | - | $5,000 | 3 | - | - |  |
 | Aer Lingus Visa Signature Card | 75,000 | - | - | $5,000 | 3 | - | - |  |
@@ -44,7 +44,7 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | American Express Gold Card | 100,000 | - | - | $8,000 | 6 | - | yes |  |
 | Platinum Card | 175,000 | - | - | $12,000 | 6 | - | yes |  |
 | Blue Cash Everyday Card | - | $200 | - | $2,000 | 6 | - | - |  |
-| Blue Cash Preferred Card | - | $300 | - | $3,000 | 6 | - | - |  |
+| Blue Cash Preferred Card | - | $300 | - | $3,000 | 6 | - | yes |  |
 | Delta SkyMiles Blue American Express Card | 10,000 | - | - | $1,000 | 6 | - | - |  |
 | Delta SkyMiles Gold American Express Card | 80,000 | - | - | $2,000 | 6 | - | yes |  |
 | Delta SkyMiles Platinum American Express Card | 90,000 | - | - | $3,000 | 6 | - | yes |  |
