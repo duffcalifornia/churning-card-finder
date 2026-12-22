@@ -1,5 +1,8 @@
 What changed about how this site chooses and ranks cards, and the major site milestones. Newest first.
 
+## 2026-12-22
+- Updated the bonus offer for the following card(s): Venture X Business.
+
 ## 2026-12-18
 - Updated the bonus offer for the following card(s): Southwest Rapid Rewards Plus Credit Card, Southwest Rapid Rewards Premier Credit Card, Southwest Rapid Rewards Priority Credit Card, and World of Hyatt Credit Card.
 
