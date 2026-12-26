@@ -32,7 +32,7 @@ export function bonusValue(card: Card, valuations: Valuations, unlocked: boolean
     if (!card.currency) throw new Error(`${card.id} has points but no currency`);
     return (points * centsPerPoint(card.currency, valuations, unlocked)) / 100;
   };
-  const tierValue = (t: BonusTier): number => pointsValue(t.points) + (t.cashBack ?? 0);
+  const tierValue = (t: BonusTier): number => pointsValue(t.points) + (t.cashBack ?? 0) + (t.otherValue ?? 0);
   return (
     pointsValue(bonus.points) + (bonus.cashBack ?? 0) + (bonus.otherValue ?? 0) +
     (bonus.additionalTiers ?? [])

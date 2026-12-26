@@ -37,12 +37,18 @@ def unread_reason(result):
     return None
 
 
+def stale_offer_reason(result):
+    """The page opened, but no offer was recognised on a card that had one: the offer ended, or is worded in a way we
+    cannot read yet. Either way the site is still showing the old one, so it counts like a card that went unread."""
+    return "the page opened but no offer was recognised on it" if "offer_from_last_known" in result.flags else None
+
+
 def update(state, results, reviewable_ids, today):
     """The state after this run. Cards this run did not try keep their entry; cards read, or left to the owner's
     "card not found" issue, lose it. An issuer whose cards all read again can alert afresh."""
     cards = dict(state.get("cards", {}))
     for r in results:
-        reason = None if r.card_id in reviewable_ids else unread_reason(r)
+        reason = None if r.card_id in reviewable_ids else unread_reason(r) or stale_offer_reason(r)
         if reason:
             cards[r.card_id] = {"since": cards.get(r.card_id, {}).get("since", today), "reason": reason[:200]}
         else:

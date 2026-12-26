@@ -21,15 +21,20 @@ def bonus_value(offer, currency, valuations, unlocked=True, certificate=None, in
     def points_value(points):
         return (points or 0) * _cents_per_point(valuations, currency, unlocked) / 100 if points else 0.0
 
-    total = points_value(offer.get("points")) + (offer.get("cashBack") or 0)
-    nights = offer.get("freeNightAwards") or 0
-    if nights:
+    def nights_value(nights):
+        if not nights:
+            return 0.0
         if certificate is None:
             raise ValueError("this offer has free night awards; say which certificate type values them")
-        total += nights * valuations["freeNightCertificates"][certificate]
+        return nights * valuations["freeNightCertificates"][certificate]
+
+    def value(part):
+        return points_value(part.get("points")) + (part.get("cashBack") or 0) + nights_value(part.get("freeNightAwards"))
+
+    total = value(offer)
     if include_tiers:
         for tier in offer.get("additionalTiers") or []:
-            total += points_value(tier.get("points")) + (tier.get("cashBack") or 0)
+            total += value(tier)
     return total
 
 

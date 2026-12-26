@@ -8,6 +8,7 @@ import re
 from dataclasses import dataclass
 from urllib.parse import urljoin
 
+from . import parse
 from .matching import last_mention_end, normalize_tokens
 
 
@@ -80,7 +81,10 @@ _ONGOING_BENEFIT = re.compile(
 _LEAD_IN_WINDOW = re.compile(r"(?:In|Within)\s+(?:the\s+|your\s+)?first\s+\d+\s+(?:months|days)\s*:\s*$", re.I)
 
 
-_SECOND_TIER_LEAD = re.compile(r"^(?:Plus,?|Also,?|Then,?|And\s+also)\b", re.I)
+# How a further stage of the offer can begin after a footnote. No issuer or card is assumed to use any one of these.
+_SECOND_TIER_LEAD = re.compile(
+    r"^(?:\d\s+)?(?:[+&]\s|(?:Plus|Also|Then|And|After\s+that|Next)\b|(?:Earn|Get|Receive)\s+(?:an?\s+)?(?:additional|another|extra|\S+\s+(?:more|additional|extra))\b|"
+    r"(?:Spend|Once\s+you|When\s+you|After\s+you|If\s+you)\b[^.]{0,20}\$)", re.I)
 
 
 # A standalone digit acting as a footnote marker before a new topic or dollar figure — the same signal
@@ -89,7 +93,9 @@ _SECOND_TIER_LEAD = re.compile(r"^(?:Plus,?|Also,?|Then,?|And\s+also)\b", re.I)
 # "Benefits" section as full_text, which parse_offer then misread as part of the welcome bonus (real bug, caught
 # live 2026-09-22: Barclays JetBlue Premier's "up to $300 in statement credits" ongoing perk, several sentences
 # after the actual offer, was picked up as the welcome bonus's cash component and marked it a ceiling too).
-_FOOTNOTE_BOUNDARY = re.compile(r"\s*\*(?:\s|$)|\s+\d\s+(?=\$|\d+X\b|(?!Just\b)[A-Z])")
+_FOOTNOTE_NUMBER = r"\s+\d\s+(?=\$|\d+X\b|(?!(?:Just|Free|FREE|Additional|Bonus)\b)[A-Z])"     # "1 Free Night Award" is not a footnote
+_FOOTNOTE_BOUNDARY = re.compile(r"\s*\*(?:\s|$)|" + _FOOTNOTE_NUMBER)
+FOLLOWING_CHARS = 500     # how far past the offer sentence further stages are looked for
 
 
 def _following_text(tail):
@@ -116,17 +122,76 @@ def extract_offer(text):
         if m:
             found = re.sub(r"\s+", " ", m.group(0)).strip()
             found = re.split(r"\s*\*(?:\s|$)", found)[0].strip()   # footnote asterisks and bullets end the offer
-            cut = re.split(r"\s+\d\s+(?=\$|\d+X\b|(?!Just\b)[A-Z])", found)[0].strip()   # a footnote number ("... months 2 $95 Annual Fee")
+            cut = re.split(_FOOTNOTE_NUMBER, found)[0].strip()   # a footnote number ("... months 2 $95 Annual Fee")
             # only cut once the offer's trigger has been seen ("Earn 75,000 bonus points 3 Up to a $750 value 1 after spending ...")
             found = cut if re.search(r"(?:after|when|once)\s|Just spend|totaling|To qualify|(?:on|upon)\s+approval", cut, re.I) else found
             lowered = found.lower()
             struck = ("strike through" in lowered or bool(_ADJACENT_NUMBERS.search(found))
                       or ("old bonus" in lowered and "new bonus" in lowered))
-            tail = _following_text(text[m.end():m.end() + 300])
+            # Everything after the offer sentence as kept, so a stage behind a footnote inside the match is not lost
+            tail = _following_text(re.sub(r"\s+", " ", text[m.start():m.end() + FOLLOWING_CHARS])[len(found):])
             lead_in = _LEAD_IN_WINDOW.search(re.sub(r"\s+", " ", text[max(0, m.start() - 60):m.start()]))
             head = lead_in.group(0).strip() + " " if lead_in else ""
-            return Offer(text=found, method=method, ceiling=ceiling, struck_through=struck, full_text=(head + found + tail).strip())
+            return Offer(text=found, method=method, ceiling=ceiling, struck_through=struck, full_text=(_missing_time_limit(text, head + found + tail) + head + found + tail).strip())
+    return _offer_in_any_wording(text)
+
+
+def _missing_time_limit(text, offer_text):
+    """"In your first 4 months: " when the offer as worded gives no time limit but the page states one for the same spend.
+
+    A page can word its offer several ways and show a different one on each visit (Venture X Business, 2026-12: a banner says
+    only "150K bonus miles when you spend $40K"; "$40,000 in the first 4 months" is further down). Used only if every
+    mention of that spend with a time limit agrees.
+    """
+    p = parse.parse_offer(offer_text)
+    stages = [(p.min_spend, p.window_months)] + [(t.min_spend, t.window_months) for t in p.additional_tiers]
+    missing = {spend for spend, months in stages if spend and not months}
+    if p.min_spend is None or not missing:
+        return ""
+    limits = {months for spend, months in parse.spends_with_limits(text) if spend in missing}
+    return f"In your first {limits.pop()} months: " if len(limits) == 1 else ""
+
+
+_ANY_WORDING_BEFORE = 220
+
+
+def _offer_in_any_wording(text):
+    """An offer none of the patterns above describes ("Spend $4,000 in 3 months and get 75,000 points", "75,000 points
+    after your first purchase"), found by its parts rather than its phrasing.
+
+    Tried last, and only a complete offer counts: an award with a spend and a time limit, or an award for the first
+    purchase. Anything recurring, or for spending at one merchant, is a benefit and not the welcome offer.
+    """
+    spans = parse.sentences(text)
+    for m in parse.REQUIREMENT.finditer(text):
+        n = next(i for i, (a, b) in enumerate(spans) if m.start() <= b)
+        start, end = spans[n]
+        start = max(start, m.start() - _ANY_WORDING_BEFORE)
+        found = re.split(_FOOTNOTE_BOUNDARY, text[start:min(end, m.end() + 220)])
+        found = next((part for part in found if m.group(0) in part), "").strip()
+        if not found or _ONGOING_BENEFIT.search(found) or parse.RECURRING.search(found):
+            continue
+        p = parse.parse_offer(found)
+        first_use = p.min_spend is None and re.search(r"first\s+(?:eligible\s+)?(?:purchase|use)", found, re.I)
+        if p.kind != "standard" or not (first_use or (p.min_spend and p.window_months)) or any("specific" in x for x in p.notes):
+            continue
+        after = text.find(found, start) + len(found)
+        tail = _following_text(text[after:after + FOLLOWING_CHARS])
+        return Offer(text=found, method="any_wording", ceiling=p.ceiling, full_text=(found + tail).strip())
     return None
+
+
+def further_stages(tail):
+    """The sentences right after an offer that state its next stages ("Plus, 40,000 points after you spend $20,000 ..."),
+    for pages where whatever else follows is ongoing benefits. Stops at the first sentence that is anything else."""
+    kept = []
+    tail = re.sub(r"^[\s.*\d]*(?=[A-Z])", "", tail)
+    for a, b in parse.sentences(tail):
+        sentence = tail[a:b]
+        if not (_SECOND_TIER_LEAD.match(sentence) and parse.REQUIREMENT.search(sentence)) or parse.RECURRING.search(sentence):
+            break
+        kept.append(sentence.rstrip("."))
+    return kept
 
 
 def _amount(s):

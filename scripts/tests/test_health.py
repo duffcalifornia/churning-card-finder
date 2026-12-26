@@ -82,5 +82,14 @@ class OurOwnTrouble(unittest.TestCase):
         self.assertIn("vanished", health.our_own_trouble([refused("a1", "http_404")], {"a1"}, ISSUER)[0])
 
 
+class OfferNotRecognised(unittest.TestCase):
+    def test_a_page_that_opens_without_a_recognisable_offer_is_reported_but_is_not_an_outage(self):
+        r = read("a1", "offer_from_last_known")
+        self.assertIsNone(health.unread_reason(r))      # the bank answered: nothing wrong with the bank or the network
+        state = health.update({}, [r], set(), "2026-12-26")
+        self.assertIn("no offer was recognised", state["cards"]["a1"]["reason"])
+        self.assertEqual(health.update(state, [read("a1")], set(), "2026-12-27")["cards"], {})
+
+
 if __name__ == "__main__":
     unittest.main()

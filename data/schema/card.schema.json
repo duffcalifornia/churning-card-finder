@@ -259,6 +259,15 @@
               "merchant": {
                 "type": "string",
                 "description": "The merchant the spend must be at, when spendBasis is merchant."
+              },
+              "freeNights": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Number of free night certificates this tier adds. Their dollar value is in otherValue."
+              },
+              "otherValue": {
+                "type": "number",
+                "minimum": 0
               }
             }
           }
