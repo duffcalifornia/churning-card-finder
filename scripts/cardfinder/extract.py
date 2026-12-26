@@ -132,7 +132,8 @@ def extract_offer(text):
             tail = _following_text(re.sub(r"\s+", " ", text[m.start():m.end() + FOLLOWING_CHARS])[len(found):])
             lead_in = _LEAD_IN_WINDOW.search(re.sub(r"\s+", " ", text[max(0, m.start() - 60):m.start()]))
             head = lead_in.group(0).strip() + " " if lead_in else ""
-            return Offer(text=found, method=method, ceiling=ceiling, struck_through=struck, full_text=(_missing_time_limit(text, head + found + tail) + head + found + tail).strip())
+            worded = (_missing_time_limit(text, head + found + tail) + head + found + tail).strip()
+            return Offer(text=found, method=method, ceiling=ceiling, struck_through=struck, full_text=_fuller_wording(text, worded) or worded)
     return _offer_in_any_wording(text)
 
 
@@ -150,6 +151,44 @@ def _missing_time_limit(text, offer_text):
         return ""
     limits = {months for spend, months in parse.spends_with_limits(text) if spend in missing}
     return f"In your first {limits.pop()} months: " if len(limits) == 1 else ""
+
+
+def _fuller_wording(text, offer_text):
+    """The same offer as stated elsewhere on the page, when that wording also names a reward this one leaves out; else None.
+
+    Venture X Business (2026-12) shows visitors different headlines. One says only "150K miles when you spend $40K, plus another
+    150K miles when you spend $120K"; the terms on every version add the $1,000 credit that comes with the second stage.
+
+    Another card's offer can stand on the same page, so the wording must match every stage's points, spend and time limit, for an
+    offer of at least two stages (a single "60,000 points, $4,000, 3 months" is too common to show it is the same offer), and
+    may contradict nothing. Wordings that add different rewards settle nothing, so none is used.
+    """
+    offer = parse.parse_offer(offer_text)
+    if not offer.additional_tiers or offer.min_spend is None:
+        return None
+    spans = parse.sentences(text)
+    fuller = {}
+    for i, (start, end) in enumerate(spans):
+        if not parse.REQUIREMENT.search(text[start:end]):
+            continue
+        for _, last in spans[i:i + len(offer.additional_tiers) + 1]:
+            if last - start > FOLLOWING_CHARS:
+                break
+            wording = re.sub(r"\s+", " ", text[start:last]).strip()
+            p = parse.parse_offer(wording)
+            if _adds_a_reward(offer, p):
+                fuller.setdefault(tuple((x.cash_back, x.free_night_awards) for x in [p, *p.additional_tiers]), wording)
+    return next(iter(fuller.values())) if len(fuller) == 1 else None
+
+
+def _adds_a_reward(offer, other):
+    """Whether other is the same offer, stage for stage, with a cash or free night reward that offer does not have."""
+    a, b = [offer, *offer.additional_tiers], [other, *other.additional_tiers]
+    if len(a) != len(b) or any(marker in note for note in other.notes for marker in parse.REVIEW_MARKERS):
+        return False
+    same = all(x.points and (x.points, x.min_spend, x.window_months) == (y.points, y.min_spend, y.window_months)
+               and x.cash_back in (None, y.cash_back) and x.free_night_awards in (0, y.free_night_awards) for x, y in zip(a, b))
+    return same and any((x.cash_back, x.free_night_awards) != (y.cash_back, y.free_night_awards) for x, y in zip(a, b))
 
 
 _ANY_WORDING_BEFORE = 220

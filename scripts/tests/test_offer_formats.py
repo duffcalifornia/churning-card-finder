@@ -302,6 +302,41 @@ class LiveWordings(unittest.TestCase):
         p = parse_offer(extract_offer(banner + detail + ". Or spend $40,000 in the first 6 months").full_text)
         self.assertIsNone(p.window_months)
 
+    # The terms are the same on every version of Venture X Business's page; the headline is not (2026-12-26).
+    TERMS = ("Venture X Business Limited Time Offer: Earn up to 300,000 bonus miles and a $1,000 Capital One Business Travel Credit. Spend $40,000 "
+             "in the first four months and earn 150,000 miles. Spend $120,000 in the first four months and earn an additional 150,000 bonus "
+             "miles as well as a $1,000 Capital One Business Travel credit to use toward purchases made through Capital One Business Travel. "
+             "This credit expires 16 months after account opening. Annually, eligible primary account holders will also receive a $300 Capital "
+             "One Business Travel credit to use toward purchases made through Capital One Business Travel.")
+    SHORT = "In your first 4 months: Earn 150K bonus miles when you spend $40K, plus another 150K miles when you spend $120K. 1 Up to 10X miles. "
+
+    def read_page(self, text):
+        return shape(parse_offer(extract_offer(text).full_text))
+
+    def test_every_headline_of_one_offer_reads_the_same(self):
+        full = ("in your first 4 months earn 150K bonus miles when you spend $40K and receive an additional 150K miles and a $1K travel credit "
+                "when you reach $120K in spend. Plus, enjoy a $300 annual travel credit. 1 Up to 10X miles. ")
+        want = (150000, None, 0, 40000, 4, [(150000, 1000, 0, 120000, 4, "total")])
+        for headline in (self.SHORT, full):
+            with self.subTest(headline):
+                self.assertEqual(self.read_page(headline + "Learn more. " + self.TERMS), want)
+
+    def test_only_the_very_same_offer_adds_a_reward(self):
+        without = (150000, None, 0, 40000, 4, [(150000, None, 0, 120000, 4, "total")])
+        for name, terms in {
+            "other points": self.TERMS.replace("additional 150,000", "additional 100,000"),
+            "other spend": self.TERMS.replace("$120,000", "$100,000"),
+            "other time limit": self.TERMS.replace("$120,000 in the first four", "$120,000 in the first six"),
+            "two wordings that disagree": self.TERMS + " " + self.TERMS.replace("$1,000", "$500"),
+        }.items():
+            with self.subTest(name):
+                self.assertEqual(self.read_page(self.SHORT + "Learn more. " + terms), without)
+
+    def test_a_single_stage_offer_takes_nothing_from_a_similar_card(self):
+        self.assertEqual(self.read_page("Earn 60,000 points after you spend $4,000 in the first 3 months. * Compare cards. Example Select: Earn 60,000 "
+                                        "points and a $200 statement credit after you spend $4,000 in the first 3 months."),
+                         (60000, None, 0, 4000, 3, []))
+
     def test_a_hotel_page_keeps_a_further_stage_but_not_the_benefits(self):
         o = _offer_in("Earn 60,000 Bonus Points after you spend $3,000 in the first 3 months. Plus, earn 40,000 Bonus Points after you spend "
                       "$6,000 in the first 6 months. Enjoy one Free Night Reward every year. Offer ends 1/13/27.")

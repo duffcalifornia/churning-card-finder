@@ -93,7 +93,8 @@ _POINTS = re.compile(rf"(?<![\d$,.])(?:({_NUM})\s+{_OLD_NEW})?(?<![\d$,.])({_NUM
 _BARE_POINTS = re.compile(rf"(?<![\d$,.])({_NUM})(?:\s+(?:more|extra|additional))?(?=\s+(?:after|when|once|if|for\s+spending)\b)|"
                           rf"(?<![\d$,.])({_NUM})\s+(?:more|extra|additional)(?=\s*(?:[.,;!]|$))", re.I)
 _CASH = re.compile(
-    rf"{_MONEY}\s+(?:[A-Za-z-]+\s+){{0,3}}?(?:cash\s*back|cash\s+bonus|cash\s+rewards|statement\s+credits?|gift\s+card|egift|bonus|credits?|rewards|cash|back)\b", re.I)
+    rf"{_MONEY}\s+(?:(?:[A-Za-z-]+\s+){{0,3}}?(?:cash\s*back|cash\s+bonus|cash\s+rewards|statement\s+credits?|gift\s+card|egift|bonus|credits?|rewards|cash|back)|"
+    r"(?-i:(?:[A-Z][A-Za-z-]*\s+){3,5}(?:[A-Za-z-]+\s+)?[Cc]redits?))\b", re.I)     # "$1,000 Capital One Business Travel credit"
 # "3 Free Night Awards", "a Free Night Reward", or Hyatt's "4 free nights at any Category 1-4 Hyatt hotel" (2026-11-06)
 _FREE_NIGHT = re.compile(
     r"\b(\d+|an?|one|two|three|four|five)\s+(?:additional\s+|more\s+|bonus\s+|extra\s+)?Free\s+Nights?(?:\s+(?:Award|Reward|Certificate)s?|(?=\s+(?:at|after|when|once|if|with)\b|\s*[(,+]))", re.I)
