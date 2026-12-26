@@ -8,29 +8,28 @@ import programsJson from "../../data/programs.json";
 const catalog = cardsJson as unknown as Card[];
 const currencies = currenciesJson as unknown as Currency[];
 const programs = programsJson as unknown as Program[];
-const text = (id: string) => describeBonus(catalog.find((c) => c.id === id)!, currencies, programs);
-/** A real card with its offer replaced, for wording tests that should not break when the live offer changes. */
+/** A real card with its offer replaced: a live offer changes without notice, so no wording test may read one. */
 const textWith = (id: string, extra: Partial<Card>) => describeBonus({ ...catalog.find((c) => c.id === id)!, ...extra }, currencies, programs);
 
 describe("describeBonus", () => {
   it("names transferable points by their currency", () => {
-    expect(text("chase-sapphire-preferred")).toEqual(["75,000 Chase Ultimate Rewards points"]);
+    expect(textWith("chase-sapphire-preferred", { welcomeBonus: { points: 75000 } })).toEqual(["75,000 Chase Ultimate Rewards points"]);
   });
   it("still names the currency plainly when there is no extra tier", () => {
-    expect(text("amex-hilton-surpass")[0]).toBe("130,000 Hilton Honors points");
+    expect(textWith("amex-hilton-surpass", { welcomeBonus: { points: 130000 } })).toEqual(["130,000 Hilton Honors points"]);
   });
   it("shows the advertised cash figure for points paid as cash back", () => {
-    expect(text("chase-ink-cash")).toEqual(["75,000 Chase Ultimate Rewards points (advertised as $750)"]);
+    expect(textWith("chase-ink-cash", { welcomeBonus: { points: 75000, displayedAsCash: 750 } })).toEqual(["75,000 Chase Ultimate Rewards points (advertised as $750)"]);
   });
   it("adds miles or points to a program name only when it does not already say so", () => {
-    expect(text("chase-aeroplan")[0]).toContain("75,000 Air Canada Aeroplan miles");
-    expect(text("amex-hilton-surpass")[0]).toBe("130,000 Hilton Honors points");
-    expect(text("amex-delta-gold")[0]).toContain("Delta SkyMiles");
-    expect(text("amex-delta-gold")[0]).not.toContain("miles miles");
+    expect(textWith("chase-aeroplan", { welcomeBonus: { points: 75000 } })).toEqual(["75,000 Air Canada Aeroplan miles"]);
+    expect(textWith("amex-hilton-surpass", { welcomeBonus: { points: 130000 } })).toEqual(["130,000 Hilton Honors points"]);
+    expect(textWith("amex-delta-gold", { welcomeBonus: { points: 80000 } })).toEqual(["80,000 Delta SkyMiles"]);
   });
   it("marks an 'as high as' offer with Up to, on the first amount only", () => {
-    expect(text("amex-delta-gold")).toEqual(["Up to 80,000 Delta SkyMiles"]); // Amex's page dropped the $250 statement credit, 2026-10-08
-    expect(text("amex-gold")[0]).toBe("Up to 100,000 Amex Membership Rewards points");
+    expect(textWith("amex-gold", { welcomeBonus: { points: 100000, ceiling: true } })).toEqual(["Up to 100,000 Amex Membership Rewards points"]);
+    expect(textWith("amex-delta-gold", { welcomeBonus: { points: 80000, cashBack: 250, ceiling: true } }))
+      .toEqual(["Up to 80,000 Delta SkyMiles", "$250 statement credit or cash back"]);
   });
   it("puts Up to on a cash-only ceiling offer", () => {
     expect(textWith("amex-blue-cash-everyday", { welcomeBonus: { cashBack: 200, ceiling: true } }))
@@ -44,7 +43,10 @@ describe("describeBonus", () => {
     expect(textWith("chase-marriott-boundless", { welcomeBonus: { freeNights: 3, otherValue: 822 } })).toEqual(["3 free night awards"]);
   });
   it("phrases a cumulative second tier as a total, not as spend on top of the first (Aeroplan needs $20,000, not $24,000)", () => {
-    expect(text("chase-aeroplan")).toEqual([
+    expect(textWith("chase-aeroplan", {
+      welcomeBonus: { points: 75000, additionalTiers: [{ points: 40000, minSpend: 20000, windowMonths: 12, spendBasis: "total" }] },
+      typicalMinSpend: { amount: 4000, months: 3 },
+    })).toEqual([
       "Get 75,000 Air Canada Aeroplan miles after spending $4,000 in 3 months, then get an additional 40,000 after spending $20,000 in total in 12 months",
     ]);
   });
@@ -62,12 +64,15 @@ describe("describeBonus", () => {
     ]);
   });
   it("keeps 'more' when the issuer's own wording says the second spend is on top of the first", () => {
-    expect(text("barclays-hawaiian")).toEqual([
+    expect(textWith("barclays-hawaiian", {
+      welcomeBonus: { points: 60000, additionalTiers: [{ points: 10000, minSpend: 1000, windowMonths: 6, spendBasis: "more" }] },
+      typicalMinSpend: { amount: 1000, months: 3 },
+    })).toEqual([
       "Get 60,000 Alaska Atmos Rewards miles after spending $1,000 in 3 months, then get an additional 10,000 after spending $1,000 more in 6 months",
     ]);
   });
   it("gives friendly names to currencies that are not in the currency or program lists", () => {
-    expect(text("boa-premium-rewards")).toEqual(["60,000 bank points"]);
+    expect(textWith("boa-premium-rewards", { welcomeBonus: { points: 60000 } })).toEqual(["60,000 bank points"]);
     expect(textWith("barclays-lufthansa", { welcomeBonus: { points: 70000 } })).toEqual(["70,000 Miles & More miles"]);
   });
   it("describes every ranked card, and never says undefined or NaN", () => {

@@ -200,6 +200,8 @@ describe("computeDerived: real catalog", () => {
   const real = catalogJson as unknown as Card[];
 
   it("agrees with the rules on real card ids", () => {
+    // Fees are read from the issuers' pages, so the one this counts on is fixed here.
+    const catalog = real.map((c) => (c.id === "chase-ink-cash" ? { ...c, annualFee: 0 } : c));
     const d = computeDerived(player({ cards: {
       "chase-freedom-unlimited": { approved: { lt12: 1 } },
       "capone-spark-cash": { approved: { lt12: 1 } },
@@ -207,7 +209,7 @@ describe("computeDerived: real catalog", () => {
       "chase-ink-cash": { current: 1, approved: { lt12: 1 } },
       "amex-platinum": { current: 1, approved: { m12to24: 1 } },
       "amex-delta-gold": { current: 1, approved: { m12to24: 1 } },
-    } }), real);
+    } }), catalog);
     expect(d.x24).toBe(4); // Freedom Unlimited, Spark Cash, Amex Platinum and Delta Gold; not Venture X Business or Ink
     expect(d.amexCharge).toBe(1);
     expect(d.amexCredit).toBe(1);

@@ -79,11 +79,12 @@ describe("hardExclusion: minimum spend", () => {
     expect(why("", {}, fake({ typicalMinSpend: { amount: 17000, months: 4 } }))).toBe("spend");
   });
   it("always keeps a card with no spend requirement", () => {
-    expect(why("chase-amazon-prime", { spend3Months: 0, spend6Months: 0, supplementalSpend3Months: 0 })).toBeNull();
+    expect(why("", { spend3Months: 0, spend6Months: 0, supplementalSpend3Months: 0 }, fake({}))).toBeNull();
   });
   it("applies to real cards", () => {
-    expect(why("amex-business-platinum", { spend3Months: 5000, supplementalSpend3Months: 0 })).toBe("spend"); // $20,000 in 3 months
-    expect(why("chase-sapphire-preferred", { spend3Months: 5000, supplementalSpend3Months: 0 })).toBeNull();
+    const spending = (id: string, amount: number): Card => ({ ...real.get(id)!, typicalMinSpend: { amount, months: 3 } });
+    expect(why("", { spend3Months: 5000, supplementalSpend3Months: 0 }, spending("amex-business-platinum", 20000))).toBe("spend");
+    expect(why("", { spend3Months: 5000, supplementalSpend3Months: 0 }, spending("chase-sapphire-preferred", 5000))).toBeNull();
   });
 });
 

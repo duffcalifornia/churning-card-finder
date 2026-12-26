@@ -109,11 +109,11 @@ describe("rankForPreset: bonus focus", () => {
 });
 
 describe("rankForPreset: cash-back columns value Ultimate Rewards and Citi ThankYou at their cash rate", () => {
-  const cppOf = (id: string, focus: "cashback" | "travel") => {
-    const entry = rankForPreset(preset("under", focus), data, "raw").find((e) => e.cardId === id)!;
-    const points = byId(id).welcomeBonus!.points!;
-    return entry.bonusValue / (points / 100);
-  };
+  // Every points offer is replaced by a plain one, so cents per point is just value over points whatever today's offers are.
+  const POINTS = 60000;
+  const plain: EngineData = { ...data, catalog: data.catalog.map((c) => (c.welcomeBonus?.points ? { ...c, welcomeBonus: { points: POINTS } } : c)) };
+  const rank = (focus: "cashback" | "travel") => rankForPreset(preset("under", focus), plain, "raw");
+  const cppOf = (id: string, focus: "cashback" | "travel") => rank(focus).find((e) => e.cardId === id)!.bonusValue / (POINTS / 100);
 
   it("values a UR-unlocking card (Sapphire Preferred) at 1 cent per point on the cash-back column", () => {
     expect(cppOf("chase-sapphire-preferred", "cashback")).toBeCloseTo(1.0);
@@ -132,7 +132,7 @@ describe("rankForPreset: cash-back columns value Ultimate Rewards and Citi Thank
   it("values Citi's ThankYou-unlocking cards at 1 cent per point on the cash-back column, 1.5 on travel", () => {
     const citi = ["citi-strata", "citi-strata-elite", "citi-strata-premier"];
     const priced = (focus: "cashback" | "travel") =>
-      citi.filter((id) => rankForPreset(preset("under", focus), data, "raw").some((e) => e.cardId === id));
+      citi.filter((id) => rank(focus).some((e) => e.cardId === id));
     expect(priced("cashback").length).toBeGreaterThan(0);
     expect(priced("travel").length).toBeGreaterThan(0);
     for (const id of priced("cashback")) expect(cppOf(id, "cashback"), id).toBeCloseTo(1.0);
@@ -140,9 +140,7 @@ describe("rankForPreset: cash-back columns value Ultimate Rewards and Citi Thank
   });
 
   it("leaves Amex Membership Rewards alone: its cash-out depends on cards this hypothetical can't model", () => {
-    const entry = rankForPreset(preset("under", "travel"), data, "raw").find((e) => e.cardId === "amex-gold")!;
-    const points = byId("amex-gold").welcomeBonus!.points!;
-    expect(entry.bonusValue / (points / 100)).toBeCloseTo(1.5);
+    expect(cppOf("amex-gold", "travel")).toBeCloseTo(1.5);
   });
 });
 
