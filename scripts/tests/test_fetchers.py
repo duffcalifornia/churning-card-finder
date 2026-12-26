@@ -1,8 +1,9 @@
+import http.client
 import unittest
 import urllib.error
 
-from cardfinder.fetchers import HttpFetcher, CachingFetcher
-from cardfinder.models import FetchError
+from cardfinder.fetchers import MAX_RETRY_AFTER, HttpFetcher, CachingFetcher, RenderedFetcher
+from cardfinder.models import FetchError, Page
 
 
 class Response:
@@ -37,8 +38,8 @@ class ScriptedOpener:
         return Response(outcome, request.full_url)
 
 
-def http_error(code):
-    return urllib.error.HTTPError("https://ex.com/x", code, "err", {}, None)
+def http_error(code, headers=None):
+    return urllib.error.HTTPError("https://ex.com/x", code, "err", headers or {}, None)
 
 
 class HttpFetcherTests(unittest.TestCase):
@@ -90,6 +91,70 @@ class HttpFetcherTests(unittest.TestCase):
         waits = [s for s in self.sleeps if s > 0]
         self.assertEqual(waits, sorted(waits))
         self.assertGreater(max(waits), min(waits))
+
+
+    def test_a_connection_dropped_mid_page_is_retried(self):
+        f = self.make(http.client.IncompleteRead(b"<ht"), "<html>ok</html>", retries=1)
+        self.assertEqual(f.fetch("https://ex.com/a").html, "<html>ok</html>")
+
+    def test_a_refusal_is_not_retried(self):
+        f = self.make(http_error(403))
+        with self.assertRaises(FetchError):
+            f.fetch("https://ex.com/a")
+        self.assertEqual(self.opener.calls, 1)
+
+    def test_waits_as_long_as_the_site_asks_up_to_a_limit(self):
+        self.make(http_error(429, {"Retry-After": "40"}), "<ok/>", retries=1, delay=1.0).fetch("https://ex.com/a")
+        self.assertEqual(self.sleeps, [40])
+        self.make(http_error(429, {"Retry-After": "9999"}), "<ok/>", retries=1, delay=1.0).fetch("https://ex.com/a")
+        self.assertEqual(self.sleeps, [MAX_RETRY_AFTER])
+
+
+class RenderedFetcherRetries(unittest.TestCase):
+    def make(self, *outcomes):
+        self.sleeps, self.loads = [], 0
+        f = RenderedFetcher(retries=1, backoff=5.0, sleep=self.sleeps.append)
+        outcomes = list(outcomes)
+
+        def load(url):
+            self.loads += 1
+            outcome = outcomes.pop(0)
+            if isinstance(outcome, Exception):
+                raise outcome
+            return Page(url, outcome)
+
+        f._load = load
+        return f
+
+    def test_a_failed_load_is_retried_after_a_pause(self):
+        self.assertEqual(self.make(TimeoutError("60s"), "<ok/>").fetch("https://ex.com/a").html, "<ok/>")
+        self.assertEqual(self.sleeps, [5.0])
+
+    def test_gives_up_with_a_fetch_error(self):
+        with self.assertRaises(FetchError):
+            self.make(TimeoutError("60s"), TimeoutError("60s")).fetch("https://ex.com/a")
+        self.assertEqual(self.loads, 2)
+
+    def test_a_block_page_is_an_answer_not_a_failure_to_retry(self):
+        self.assertIn("Access Denied", self.make("<h1>Access Denied</h1>").fetch("https://ex.com/a").html)
+        self.assertEqual(self.loads, 1)
+
+    def test_closing_a_crashed_browser_does_not_raise(self):
+        import contextlib
+        import io
+
+        class Dead:
+            def close(self):
+                raise RuntimeError("Target closed")
+
+            def stop(self):
+                raise RuntimeError("Target closed")
+
+        f = RenderedFetcher()
+        f._browser = f._pw = Dead()
+        with contextlib.redirect_stdout(io.StringIO()):
+            f.close()
+        self.assertIsNone(f._browser)
 
 
 class CountingInner:

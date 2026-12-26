@@ -47,15 +47,20 @@ ISSUERS = {
     ),
     "boa": IssuerConfig(
         name="boa",
-        sitemaps=["https://www.bankofamerica.com/content/sitemap_index.xml"],
-        listing_pages=["https://www.bankofamerica.com/credit-cards/", "https://www.bankofamerica.com/smallbusiness/credit-cards/"],
-        # Partly paused 2026-11-25. Since the 2026-11-06 run bankofamerica.com has answered the headless browser with
-        # "Access Denied", so every run hit three error pages and skipped the other 25 cards. Plain requests with our own
-        # user agent are still answered, but only these business pages carry the whole offer without scripts; they are
-        # read that way (render=False). Every other BoA card is not requested: enter its changes by hand in
-        # manual_offers.json. Do not disguise the browser to get past the block.
+        sitemaps=["https://business.bankofamerica.com/content/business-ecosystem.sitemap.xml"],
+        listing_pages=["https://business.bankofamerica.com/en/credit-cards"],
+        # Partly paused 2026-11-25. Since the 2026-11-06 run www.bankofamerica.com has answered the headless browser with
+        # "Access Denied" (still so on 2026-12-26, from a home connection too). Its personal card pages are empty templates
+        # without scripts, so they cannot be read; the figures come from a service behind the same protection. Do not
+        # disguise the browser, or call that service directly, to get past the block.
+        # The business cards moved to business.bankofamerica.com, whose pages carry the whole offer in plain HTML: read
+        # those addresses directly (render=False). Going through the old www addresses, which only redirect there, failed
+        # every business card on five days in December 2026 when www answered GitHub's runner with 403.
+        # The two Atmos personal cards come from Alaska's own page (hotels.py). Every other personal card is not requested:
+        # enter its changes by hand in manual_offers.json.
         paused="Bank of America blocks our automated reads of this card; the offer shown is the last one read or entered by hand.",
-        still_read=("boa-business-unlimited-cash", "boa-business-customized-cash", "boa-business-travel-rewards", "boa-alaska-business"),
+        still_read=("boa-business-unlimited-cash", "boa-business-customized-cash", "boa-business-travel-rewards", "boa-alaska-business",
+                    "boa-business-platinum-plus", "boa-business-unlimited-cash-secured"),
     ),
     "schwab": IssuerConfig(     # Amex-issued card hosted on schwab.com; nothing here is requested from americanexpress.com
         name="schwab",
@@ -193,7 +198,7 @@ _CAP = "https://www.capitalone.com/credit-cards/"
 _CAPB = "https://www.capitalone.com/small-business/credit-cards/"
 _WF = "https://www.wellsfargo.com/credit-cards/"
 _BOA = "https://www.bankofamerica.com/credit-cards/products/"
-_BOAB = "https://www.bankofamerica.com/smallbusiness/credit-cards/products/"
+_BOAB = "https://business.bankofamerica.com/en/credit-cards/"
 _USB = "https://www.usbank.com/credit-cards/"
 _FNBO = "https://www.fnbo.com/personal-banking/credit-cards/"
 _BARC = "https://cards.barclaycardus.com/banking/cards/"
@@ -245,10 +250,10 @@ CARDS += [
     _c("boa", "premium-rewards", ["Bank of America Premium Rewards Credit Card", "Premium Rewards"], _BOA + "premium-rewards-credit-card/"),
     _c("boa", "premium-rewards-elite", ["Bank of America Premium Rewards Elite Credit Card", "Premium Rewards Elite"], _BOA + "premium-rewards-elite-credit-card/"),
     _c("boa", "alaska", ["Atmos Rewards Ascent Visa Signature Credit Card", "Atmos Rewards Ascent", "Alaska Airlines Visa Signature Credit Card"], _BOA + "alaska-airlines-credit-card/"),
-    _c("boa", "business-unlimited-cash", ["Business Advantage Unlimited Cash Rewards Mastercard", "Unlimited Cash Rewards Mastercard", "Business Advantage Unlimited Cash Rewards"], _BOAB + "unlimited-cash-rewards-business-credit-card/", "business"),
-    _c("boa", "business-customized-cash", ["Business Advantage Customized Cash Rewards Mastercard", "Customized Cash Rewards Mastercard", "Business Advantage Customized Cash Rewards"], _BOAB + "cash-rewards-business-credit-card/", "business"),
-    _c("boa", "business-travel-rewards", ["Business Advantage Travel Rewards World Mastercard", "Business Advantage Travel Rewards"], _BOAB + "travel-rewards-business-credit-card/", "business"),
-    _c("boa", "alaska-business", ["Alaska Airlines Visa Business Credit Card", "Atmos Rewards Visa Business Credit Card"], _BOAB + "alaska-airlines-business-credit-card/", "business"),
+    _c("boa", "business-unlimited-cash", ["Business Advantage Unlimited Cash Rewards Mastercard", "Unlimited Cash Rewards Mastercard", "Business Advantage Unlimited Cash Rewards"], _BOAB + "business-advantage-unlimited-cash-rewards", "business"),
+    _c("boa", "business-customized-cash", ["Business Advantage Customized Cash Rewards Mastercard", "Customized Cash Rewards Mastercard", "Business Advantage Customized Cash Rewards"], _BOAB + "business-advantage-customized-cash-rewards", "business"),
+    _c("boa", "business-travel-rewards", ["Business Advantage Travel Rewards World Mastercard", "Business Advantage Travel Rewards"], _BOAB + "business-advantage-travel-rewards", "business"),
+    _c("boa", "alaska-business", ["Alaska Airlines Visa Business Credit Card", "Atmos Rewards Visa Business Credit Card"], _BOAB + "atmos-rewards", "business"),
     # U.S. Bank
     _c("usbank", "altitude-connect", ["U.S. Bank Altitude Connect Visa Signature Card", "Altitude Connect"], _USB + "altitude-connect-visa-signature-credit-card.html"),
     _c("usbank", "altitude-go", ["U.S. Bank Altitude Go Visa Signature Card", "Altitude Go"], _USB + "altitude-go-visa-signature-credit-card.html"),
@@ -312,8 +317,8 @@ CARDS += [
     _c("boa", "unlimited-cash-secured", ["Unlimited Cash Rewards Secured Credit Card"], _BOA + "unlimited-cash-back-secured-credit-card/"),
     _c("boa", "travel-rewards-secured", ["Travel Rewards Visa Secured Credit Card", "Travel Rewards Secured Credit Card"], _BOA + "travel-rewards-secured-credit-card/"),
     _c("boa", "bankamericard-secured", ["BankAmericard Secured Credit Card"], _BOA + "secured-credit-card/"),
-    _c("boa", "business-platinum-plus", ["Platinum Plus Mastercard Business Credit Card", "Platinum Plus Business"], _BOAB + "platinum-plus-business-credit-card/", "business"),
-    _c("boa", "business-unlimited-cash-secured", ["Unlimited Cash Rewards Secured Business Credit Card"], _BOAB + "unlimited-cash-rewards-secured-business-credit-card/", "business"),
+    _c("boa", "business-platinum-plus", ["Platinum Plus Mastercard Business Credit Card", "Platinum Plus Business"], _BOAB + "platinum-plus", "business"),
+    _c("boa", "business-unlimited-cash-secured", ["Unlimited Cash Rewards Secured Business Credit Card"], _BOAB + "business-advantage-unlimited-cash-rewards-secured-business", "business"),
     # U.S. Bank: business cards from the business hub and the remaining personal cards
     _c("usbank", "business-altitude-power", ["Business Altitude Power Visa Signature Card", "Business Altitude Power"], "https://www.usbank.com/business-banking/business-credit-cards/business-altitude-power-credit-card.html", "business"),
     _c("usbank", "business-essentials", ["Business Essentials Visa Card", "U.S. Bank Business Essentials Visa Card", "Business Essentials"], "https://www.usbank.com/business-banking/business-credit-cards/business-essentials-credit-card.html", "business"),

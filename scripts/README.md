@@ -19,8 +19,14 @@ a card that is plainly gone does not fail it. See "When a card cannot be found" 
 
 ### Bank of America and hand-entered offers
 
-BoA blocks the headless browser, so only the cards in its `still_read` list (`cardfinder/registry.py`) are read, with
-plain requests. For any other BoA card, put a change in `cardfinder/manual_offers.json`, keyed by card id:
+BoA blocks the headless browser, and its personal card pages are empty templates without one. So:
+
+- its business cards (the `still_read` list in `cardfinder/registry.py`) are read from business.bankofamerica.com with plain
+  requests, which that site answers with the full offer;
+- the two Atmos personal cards, Ascent and Summit, are read from Alaska's own card page (`cardfinder/hotels.py`);
+- nothing else is requested, and those cards are marked stale.
+
+For any of those other BoA cards, put a change in `cardfinder/manual_offers.json`, keyed by card id:
 
 ```json
 {
@@ -186,10 +192,13 @@ python3 scripts/refresh_offers.py --dry-run --delay 3     # check and report onl
 ```
 
 `.github/workflows/refresh-offers.yml` runs it once a day on GitHub Actions: it commits the refreshed files when
-something changed, and fails the job (so GitHub notifies whoever watches the repo, same as the RRV check below)
-when a genuinely tracked card could not be read — which is also what an issuer's circuit breaker tripping (a
-likely block) looks like. One bad card does not hold back the rest: everything that did read successfully is
-still committed. It can also be triggered manually from the Actions tab at any time — worth knowing if you
+something changed. A bank that refuses us or is down for a day or two only causes a warning on the run: its cards keep
+their last known offers and the date they were really read. The job fails (so GitHub notifies whoever watches the repo)
+and comments on issue #1 when a card has gone unread three days in a row (then weekly while it lasts), several cards of
+one issuer vanish at once, half the issuers fail in one run, our own code crashes, or the tests fail. Everything that did
+read is still committed unless the tests fail. The rules are in `cardfinder/health.py`, the running count in
+`cardfinder/unread_cards.json`. Timeouts, dropped connections, 429s and 5xx errors are retried with growing pauses first; a
+403 is not, since it is an answer. It can also be triggered manually from the Actions tab at any time — worth knowing if you
 suspect an issuer is giving you trouble and want to check without waiting for the schedule, or with a longer
 `delay` — and its `include_paused` input can re-check an issuer that is paused in the registry, but only once you've actually
 confirmed the block has cleared; the schedule never touches a paused issuer. Amex is included in the schedule

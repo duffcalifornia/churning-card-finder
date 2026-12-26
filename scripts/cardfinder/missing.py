@@ -39,6 +39,11 @@ def split_not_found(results, issuer_of, surge=SURGE):
     return reviewable, unreadable
 
 
+def surged_ids(unreadable):
+    """Of the unreadable cards, those every attempt said were not there: unreadable only because so many went at once."""
+    return {r.card_id for r in unreadable if r.attempts and all(a.outcome in CONCLUSIVE for a in r.attempts)}
+
+
 def missing_document(reviewable, found_ids, issuer_of, url_of, today):
     """What the refresh writes for scripts/report_missing_cards.py."""
     return {

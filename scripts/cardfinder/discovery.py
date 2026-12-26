@@ -5,6 +5,8 @@ Strategies run in order and stop at the first page that really is the card:
   2. variant    trailing-slash and path-suffix variants of those URLs
   3. sitemap    URLs in the issuer's sitemap (following a sitemap index)
   4. listing    links on the issuer's card listing pages
+A known page that refuses us (403 or 429) ends the search: the page is there, so it has not moved, and hunting for it
+elsewhere on a site that is turning us away only sends it more requests (Barclays, 2026-12: 65 a day for 15 cards).
 Every request is recorded, so a card that cannot be found comes with the full list of
 what was tried. A URL is never fetched twice.
 """
@@ -19,6 +21,7 @@ from .models import FetchError
 MAX_CANDIDATES = 5          # candidates fetched per sitemap or listing search
 MAX_CHILD_SITEMAPS = 10     # children followed from one sitemap index
 CANDIDATE_MIN_SCORE = 0.4
+REFUSED = ("http_403", "http_429")
 
 
 @dataclass
@@ -120,6 +123,8 @@ def find_card(card, issuer, fetcher):
         page = get("known_url", url)
         if page:
             return done(page, "known_url")
+    if attempts and attempts[-1].outcome in REFUSED:
+        return Discovery(url=None, html=None, strategy=None, attempts=attempts)
 
     # 2. variants of the known URLs
     variant_urls = [v for url in card.urls for v in _variants(url, issuer.variant_suffixes)]

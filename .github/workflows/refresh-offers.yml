@@ -42,13 +42,16 @@ name: Refresh card offers
 # issue; replying "/track" or "/ignore" (again from the mobile app is fine) is handled by card-status.yml. Nothing
 # is added to the site without that reply. See scripts/cardfinder/newcards.py.
 #
-# This job still fails on purpose, the same notification pattern as the RRV check workflow, AND posts a summary
-# comment to the tracking issue (https://github.com/duffcalifornia/churning-card-finder/issues/1), if a card could not
-# be READ (a page errored or refused us, which is also what an issuer's circuit breaker tripping looks like, or
-# several cards from one issuer vanished at once) or the test suite fails against the rebuilt data: watching that issue
-# is how GitHub emails you the actual details, not just a "run failed" link. Nothing is posted on a clean run, on
-# purpose - only runs that did not pass are worth an email. Cards that did read successfully are still committed as
-# long as the tests pass: one bad card should not hold back 130 good reads, but a broken build should never ship.
+# One bank refusing us or being down for a day does not fail this job (2026-12-26; it did on eight days that December).
+# Its cards keep their last known offers with the date they were really read, the run shows a warning, and every other
+# issuer's fresh offers are published. The job still fails on purpose, AND posts the reason to the tracking issue
+# (https://github.com/duffcalifornia/churning-card-finder/issues/1) so GitHub emails the actual details, when something
+# needs a person:
+#   - a card has gone unread for three days in a row (raised again weekly, not daily, while it lasts);
+#   - several of one issuer's cards vanished at once, half the issuers failed in one run, or our own code crashed;
+#   - the test suite fails against the rebuilt data, which also blocks the commit: a broken build should never ship.
+# The rules are in scripts/cardfinder/health.py; how long each card has been unread is in unread_cards.json beside it.
+# Nothing is posted on a clean run, on purpose. Cards that did read are committed either way, as long as the tests pass.
 
 on:
   schedule:
@@ -86,18 +89,23 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 60   # a normal run takes 5 to 25 minutes; without this a hung browser would hold the job for 6 hours
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: "3.x"
+          python-version: "3.15"   # pinned: "3.x" moved from 3.14 to 3.15 by itself between September and November 2026
 
       - name: Install Python dependencies
         run: |
-          pip install -r scripts/requirements.txt
-          pip install playwright
-          playwright install --with-deps chromium   # for issuers whose offers only appear after scripts run
+          # The browser is for issuers whose offers only appear after scripts run. Downloads get three tries.
+          for attempt in 1 2 3; do
+            pip install -r scripts/requirements.txt playwright && playwright install --with-deps chromium && exit 0
+            echo "::warning::install attempt $attempt failed"
+            sleep $((attempt * 15))
+          done
+          exit 1
 
       - name: Run the offer refresh
         id: refresh
@@ -106,8 +114,13 @@ jobs:
           args="--delay ${{ github.event.inputs.delay || '3' }} --issuer ${{ github.event.inputs.issuer || 'all' }}"
           if [ "${{ github.event.inputs.include_paused }}" = "true" ]; then args="$args --include-paused"; fi
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then args="$args --dry-run"; fi
-          python3 scripts/refresh_offers.py --missing-file missing-cards.json --new-cards-file new-cards.json $args 2>&1 | tee refresh.log
+          python3 scripts/refresh_offers.py --missing-file missing-cards.json --new-cards-file new-cards.json --attention-file attention.md $args 2>&1 | tee refresh.log
           echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+          {
+            grep '^Summary:' refresh.log | tail -1
+            echo ""
+            grep '^::warning::' refresh.log | sed 's/^::warning::/- /'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run the test suite against the rebuilt data
         id: verify
@@ -116,57 +129,11 @@ jobs:
           python3 -m unittest discover -s scripts/tests -t scripts 2>&1 | tee test.log
           echo "test_exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
 
-      - name: Post a summary comment, only if the run did not pass
-        if: (steps.refresh.outputs.exit_code != '0' || steps.verify.outputs.test_exit_code != '0') && github.event.inputs.dry_run != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          {
-            echo "Run did not pass."
-            echo ""
-            if [ "${{ steps.refresh.outputs.exit_code }}" != "0" ]; then
-              echo "A tracked card could not be read (exit code ${{ steps.refresh.outputs.exit_code }}): a page errored or refused us, an issuer's circuit breaker tripped, or several of one issuer's cards vanished at once:"
-              echo '```'
-              grep -E '^\[NOT FOUND\]|Stopped after repeated error pages|flags:.*page_error|^Summary:' refresh.log || echo "(could not pull details from the log; see the full run)"
-              echo '```'
-            fi
-            if [ "${{ steps.verify.outputs.test_exit_code }}" != "0" ]; then
-              echo "The test suite failed against the rebuilt data — nothing was committed:"
-              echo '```'
-              grep -E '^(FAIL|ERROR): |^AssertionError' test.log || echo "(could not pull details from the log; see the full run)"
-              echo '```'
-            fi
-            echo "[Full run log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
-          } > comment.md
-          gh issue comment 1 --repo ${{ github.repository }} --body-file comment.md
-
-      - name: Warn if an issuer was blocked, without failing the run
-        # A circuit-breaker trip (an issuer answering with error or block pages) does not fail this job, so the stale
-        # offers it leaves behind would otherwise go unnoticed for weeks (Bank of America, 2026-11-06 to 2026-11-12).
-        # Comments on issue #1 at most once a week so the email is a nudge, not daily noise.
-        if: github.event.inputs.dry_run != 'true' && steps.verify.outputs.test_exit_code == '0' && steps.refresh.outputs.exit_code == '0'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if grep -q 'Stopped after repeated error pages' refresh.log; then
-            recent=$(gh issue view 1 --repo ${{ github.repository }} --json comments --jq '[.comments[] | select(.body | startswith("Issuer blocked")) | select(.createdAt > (now - 604800 | todate))] | length')
-            if [ "${recent:-0}" = "0" ]; then
-              {
-                echo "Issuer blocked: the run passed, but an issuer served error or block pages and its remaining cards were skipped, so they still show their last known offers."
-                echo '```'
-                grep -E 'Stopped after repeated error pages|flags:.*page_error' refresh.log | sort | uniq -c | head -40
-                echo '```'
-                echo "If it persists, set paused=... on that issuer in scripts/cardfinder/registry.py (offers are then marked stale on the site)."
-                echo "[Full run log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
-              } > blocked.md
-              gh issue comment 1 --repo ${{ github.repository }} --body-file blocked.md
-            fi
-          fi
-
       - name: Commit the refreshed data, if anything changed
-        if: github.event.inputs.dry_run != 'true' && steps.verify.outputs.test_exit_code == '0'
+        # Exit codes 0 and 2 both mean the data was written completely; anything else means the script died partway.
+        if: github.event.inputs.dry_run != 'true' && steps.verify.outputs.test_exit_code == '0' && (steps.refresh.outputs.exit_code == '0' || steps.refresh.outputs.exit_code == '2')
         run: |
-          files="data/cards.json data/parsed-offers.json docs/parsed-offers-review.md scripts/cardfinder/last_known_offers.json scripts/cardfinder/last_known_fees.json scripts/cardfinder/last_known_fee_waived.json scripts/cardfinder/last_known_hotel_offers.json scripts/cardfinder/candidate_rejects.json scripts/cardfinder/recent_offer_values.json CHANGELOG.md"
+          files="data/cards.json data/parsed-offers.json docs/parsed-offers-review.md scripts/cardfinder/last_known_offers.json scripts/cardfinder/last_known_fees.json scripts/cardfinder/last_known_fee_waived.json scripts/cardfinder/last_known_hotel_offers.json scripts/cardfinder/candidate_rejects.json scripts/cardfinder/recent_offer_values.json scripts/cardfinder/unread_cards.json CHANGELOG.md"
           if ! git diff --quiet -- $files; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -174,25 +141,60 @@ jobs:
             git commit -m "refresh_offers: daily data refresh"
             # Someone pushing to main while this run was in progress made the old bare "git push" fail the whole job
             # (2026-11-25), though the data and tests were fine. Rebase onto whatever landed and try again.
+            # A rebase that conflicts is undone, so it cannot leave the job looking pushed when it was not.
+            pushed=no
             for attempt in 1 2 3; do
-              git pull --rebase -q && git push && break
+              if git pull --rebase -q && git push; then pushed=yes; break; fi
+              git rebase --abort 2>/dev/null || true
               echo "push attempt $attempt failed; retrying"
               sleep $((attempt * 5))
             done
-            git status -sb | head -1 | grep -q ahead && { echo "Could not push the refreshed data"; exit 1; } || true
+            [ "$pushed" = yes ] || { echo "::error::Could not push the refreshed data"; exit 1; }
           fi
 
       - name: Ask about cards that could not be found
-        if: github.event.inputs.dry_run != 'true' && steps.verify.outputs.test_exit_code == '0'
+        if: github.event.inputs.dry_run != 'true' && steps.verify.outputs.test_exit_code == '0' && (steps.refresh.outputs.exit_code == '0' || steps.refresh.outputs.exit_code == '2')
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/report_missing_cards.py missing-cards.json
 
       - name: Ask about new cards that were found
-        if: github.event.inputs.dry_run != 'true' && steps.verify.outputs.test_exit_code == '0'
+        if: github.event.inputs.dry_run != 'true' && steps.verify.outputs.test_exit_code == '0' && (steps.refresh.outputs.exit_code == '0' || steps.refresh.outputs.exit_code == '2')
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/report_new_cards.py new-cards.json
+
+      - name: Post the reason to issue #1, only if the run did not pass
+        # After the commit, and even if an earlier step failed: a comment that cannot be posted must not hold back good data.
+        if: always() && steps.verify.outputs.test_exit_code != '' && (steps.refresh.outputs.exit_code != '0' || steps.verify.outputs.test_exit_code != '0') && github.event.inputs.dry_run != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Run did not pass."
+            echo ""
+            if [ -s attention.md ]; then
+              echo "Needs a person (cards that did read were still saved):"
+              echo ""
+              cat attention.md
+              echo ""
+              echo "A bank that stays unreadable is raised again weekly. To stop asking it, set paused=... on that issuer in scripts/cardfinder/registry.py (its offers are then marked stale)."
+              echo ""
+            elif [ "${{ steps.refresh.outputs.exit_code }}" != "0" ]; then
+              echo "The refresh script itself stopped (exit code ${{ steps.refresh.outputs.exit_code }}) and nothing was committed:"
+              echo '```'
+              tail -15 refresh.log
+              echo '```'
+            fi
+            if [ "${{ steps.verify.outputs.test_exit_code }}" != "0" ]; then
+              echo "The test suite failed against the rebuilt data — nothing was committed:"
+              echo '```'
+              grep -E '^(FAIL|ERROR): |^AssertionError' test.log | cut -c1-300 || echo "(could not pull details from the log; see the full run)"
+              echo '```'
+            fi
+            echo "[Full run log](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
+          } > comment.md
+          gh issue comment 1 --repo ${{ github.repository }} --body-file comment.md
 
       - name: Fail the job if the run did not pass
         if: steps.refresh.outputs.exit_code != '0' || steps.verify.outputs.test_exit_code != '0'

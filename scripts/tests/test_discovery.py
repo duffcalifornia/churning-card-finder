@@ -102,6 +102,15 @@ class FindCard(unittest.TestCase):
         self.assertIsNone(result.url)
         self.assertEqual({a.strategy for a in result.attempts}, {"known_url", "variant", "sitemap", "listing"})
 
+    def test_a_page_that_refuses_us_ends_the_search(self):
+        # 403 means the page is there: it has not moved, so do not send a site that refuses us a hunt for it.
+        f = FakeFetcher({f"{SITE}/a": FetchError(403, "HTTP 403")})
+        issuer = IssuerConfig(name="ex", sitemaps=[f"{SITE}/sitemap.xml"], listing_pages=[f"{SITE}/cards"])
+        found = find_card(Card(id="a", issuer="ex", names=["A Card"], urls=[f"{SITE}/a"]), issuer, f)
+        self.assertIsNone(found.url)
+        self.assertEqual(f.calls, [f"{SITE}/a"])
+        self.assertEqual([a.outcome for a in found.attempts], ["http_403"])
+
     def test_never_fetches_the_same_url_twice(self):
         f = FakeFetcher({f"{SITE}/sitemap.xml": sitemap(RESERVE.urls[0])})
         find_card(RESERVE, CONFIG, f)

@@ -1,4 +1,4 @@
-"""Welcome offers read from a hotel program's own credit card page (IHG, Hilton, Marriott).
+"""Welcome offers read from a partner program's own credit card page (IHG, Hilton, Marriott, and Alaska's Atmos Rewards).
 
 The hotel's page and the issuer's own card page describe the same card but can differ: one gets a new offer first,
 or lists a different one. Both are read every day, and cardfinder.choose keeps whichever is better.
@@ -8,17 +8,22 @@ read from the stretch of page between its heading and the next card's heading. A
 elsewhere (a teaser at the top, a comparison table), and the teaser may state only a headline with no spend
 requirement; the first stretch that states a complete offer is the one used.
 
+Alaska's page is different: its cards are drawn by scripts from a block of data in the page itself (__NEXT_DATA__), which
+our ordinary plain request gets in full. It is how the two Atmos personal cards are read while Bank of America refuses us.
+
 Nothing here raises: a hotel page that cannot be read leaves the card with the issuer's offer, which is exactly what the
 site showed before this existed.
 """
 import dataclasses
 import html as html_lib
+import json
 import re
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
 from .extract import Offer, extract_offer, looks_like_error_page
 from .models import FetchError
+from .parse import parse_offer
 
 MAX_SEGMENT_CHARS = 4000
 _OFFER_ENDS = re.compile(r"offer\s+ends\s+\d{1,2}/\d{1,2}/\d{2,4}", re.I)
@@ -29,7 +34,8 @@ _ENDS_WINDOW = 250
 class HotelSite:
     name: str
     url: str
-    cards: Dict[str, List[str]]     # card id -> the heading(s) the page uses for it
+    cards: Dict[str, List[str]]     # card id -> the heading(s) the page uses for it (for page data: its tag there)
+    page_data: bool = False         # offers are read from the page's __NEXT_DATA__, with a plain request and no browser
 
 
 @dataclass
@@ -70,6 +76,12 @@ HOTEL_SITES = [
         # their cached offers cannot be checked against Marriott's page, and Marriott's lower Bevy and Brilliant offers would
         # replace Amex's expired ones. Add them back once Amex has been re-read.
     }),
+    # Issued by Bank of America, whose own pages for these two refuse us (registry.py). The Atmos business card is left
+    # out: its Bank of America page is still read.
+    HotelSite("alaska", "https://www.alaskaair.com/atmosrewards/content/credit-cards", {
+        "boa-alaska": ["ascent"],
+        "boa-atmos-summit": ["summit"],
+    }, page_data=True),
 ]
 
 _BLOCK_TAG = re.compile(
@@ -120,6 +132,47 @@ def _offer_in(text):
     return dataclasses.replace(found, full_text=f"{found.text}. {ends.group(0)}." if ends else found.text)
 
 
+_NEXT_DATA = re.compile(r'<script[^>]*\bid="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
+_LINEUP = "product-lineup"      # the block that lists the cards on offer; banners elsewhere repeat old campaigns
+
+
+def _clean(text):
+    return re.sub(r"[\s\u200b\u2028]+", " ", text or "").strip()
+
+
+def _lineup_entries(node):
+    """Every entry of the page's card lineup, wherever the page's data nests it."""
+    if isinstance(node, dict):
+        if _LINEUP in str(node.get("title") or "") and isinstance(node.get("tags"), list) and isinstance(node.get("headline"), dict):
+            yield node
+        for value in node.values():
+            yield from _lineup_entries(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _lineup_entries(value)
+
+
+def _page_data_offers(raw_html, cards):
+    """{card id: offer or None} for the cards in the lineup; empty if the page has no lineup we recognise."""
+    m = _NEXT_DATA.search(raw_html)
+    try:
+        entries = list(_lineup_entries(json.loads(m.group(1)))) if m else []
+    except ValueError:
+        entries = []
+    offers = {}
+    for cid, tags in cards.items():
+        texts = {_clean(f"{(e['headline'] or {}).get('small') or ''} {(e.get('subheadline') or {}).get('small') or ''}")
+                 for e in entries if set(tags) & set(e["tags"])}
+        if not texts:
+            continue
+        # Two different offers for one card, or one that does not state its spend and time limit, is not a read: never guess.
+        text = texts.pop().rstrip(".") if len(texts) == 1 else ""
+        p = parse_offer(text) if text else None
+        complete = p and p.kind == "standard" and (p.points or p.cash_back) and p.min_spend and p.window_months
+        offers[cid] = Offer(text=text, method="after_spend", ceiling=p.ceiling, full_text=text) if complete else None
+    return offers
+
+
 def read_site(site, fetcher):
     """Read every card this hotel page lists. Never raises."""
     try:
@@ -127,6 +180,12 @@ def read_site(site, fetcher):
     except FetchError as e:
         return SiteResult(site.name, site.url, "unreadable", str(e))
     lines = block_lines(page.html)
+    if site.page_data:
+        offers = _page_data_offers(page.html, site.cards)
+        if not offers:
+            return SiteResult(site.name, site.url, "no_cards_recognised", "the page's data has no card lineup we recognise")
+        return SiteResult(site.name, site.url, "ok", reads=[
+            HotelRead(cid, "found" if offers.get(cid) else "not_found", site.name, page.url, offers.get(cid)) for cid in site.cards])
     if looks_like_error_page(" ".join(lines)):
         return SiteResult(site.name, site.url, "error_page", "the site served an error or block page")
     segments = _segments(lines, site.cards)

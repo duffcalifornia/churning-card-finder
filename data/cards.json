@@ -2390,7 +2390,7 @@
    "cooldownBasis": "held"
   },
   "sourceUrl": "https://www.bankofamerica.com/credit-cards/products/cash-back-credit-card/",
-  "verifiedOn": "2026-11-10"
+  "verifiedOn": "2026-11-04"
  },
  {
   "id": "boa-unlimited-cash",
@@ -2416,7 +2416,7 @@
    "cooldownBasis": "held"
   },
   "sourceUrl": "https://www.bankofamerica.com/credit-cards/products/unlimited-cash-back-credit-card/",
-  "verifiedOn": "2026-11-10"
+  "verifiedOn": "2026-11-04"
  },
  {
   "id": "boa-travel-rewards",
@@ -2442,7 +2442,7 @@
    "cooldownBasis": "held"
   },
   "sourceUrl": "https://www.bankofamerica.com/credit-cards/products/travel-rewards-credit-card/",
-  "verifiedOn": "2026-11-10"
+  "verifiedOn": "2026-11-04"
  },
  {
   "id": "boa-premium-rewards",
@@ -2542,7 +2542,7 @@
    "amount": 5000.0,
    "months": 3
   },
-  "sourceUrl": "https://www.bankofamerica.com/smallbusiness/credit-cards/products/unlimited-cash-rewards-business-credit-card/",
+  "sourceUrl": "https://business.bankofamerica.com/en/credit-cards/business-advantage-unlimited-cash-rewards",
   "verifiedOn": "2026-12-26"
  },
  {
@@ -2564,7 +2564,7 @@
    "amount": 5000.0,
    "months": 3
   },
-  "sourceUrl": "https://www.bankofamerica.com/smallbusiness/credit-cards/products/cash-rewards-business-credit-card/",
+  "sourceUrl": "https://business.bankofamerica.com/en/credit-cards/business-advantage-customized-cash-rewards",
   "verifiedOn": "2026-12-26"
  },
  {
@@ -2586,7 +2586,7 @@
    "amount": 5000.0,
    "months": 3
   },
-  "sourceUrl": "https://www.bankofamerica.com/smallbusiness/credit-cards/products/travel-rewards-business-credit-card/",
+  "sourceUrl": "https://business.bankofamerica.com/en/credit-cards/business-advantage-travel-rewards",
   "verifiedOn": "2026-12-26"
  },
  {
@@ -2609,7 +2609,7 @@
    "amount": 6000.0,
    "months": 3
   },
-  "sourceUrl": "https://www.bankofamerica.com/smallbusiness/credit-cards/products/alaska-airlines-business-credit-card/",
+  "sourceUrl": "https://business.bankofamerica.com/en/credit-cards/atmos-rewards",
   "verifiedOn": "2026-12-26"
  },
  {
@@ -3651,7 +3651,7 @@
   "recommendable": false,
   "annualFee": 0.0,
   "reportsToPersonal": false,
-  "sourceUrl": "https://www.bankofamerica.com/smallbusiness/credit-cards/products/platinum-plus-business-credit-card/",
+  "sourceUrl": "https://business.bankofamerica.com/en/credit-cards/platinum-plus",
   "verifiedOn": "2026-09-20"
  },
  {
@@ -3662,7 +3662,7 @@
   "recommendable": false,
   "annualFee": 0.0,
   "reportsToPersonal": false,
-  "sourceUrl": "https://www.bankofamerica.com/smallbusiness/credit-cards/products/unlimited-cash-rewards-secured-business-credit-card/",
+  "sourceUrl": "https://business.bankofamerica.com/en/credit-cards/business-advantage-unlimited-cash-rewards-secured-business",
   "verifiedOn": "2026-09-20"
  },
  {

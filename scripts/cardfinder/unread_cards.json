@@ -1,0 +1,65 @@
+{
+ "cards": {
+  "barclays-aarp": {
+   "since": "2026-12-23",
+   "reason": "http_403"
+  },
+  "barclays-breeze": {
+   "since": "2026-12-23",
+   "reason": "http_403"
+  },
+  "barclays-carnival": {
+   "since": "2026-12-23",
+   "reason": "http_403"
+  },
+  "barclays-emirates-premium": {
+   "since": "2026-12-23",
+   "reason": "http_403"
+  },
+  "barclays-emirates-rewards": {
+   "since": "2026-12-23",
+   "reason": "http_403"
+  },
+  "barclays-frontier": {
+   "since": "2026-12-23",
+   "reason": "http_403"
+  },
+  "barclays-jetblue": {
+   "since": "2026-12-23",
+   "reason": "http_403"
+  },
+  "barclays-jetblue-business": {
+   "since": "2026-12-23",
+   "reason": "http_403"
+  },
+  "barclays-jetblue-plus": {
+   "since": "2026-12-23",
+   "reason": "http_403"
+  },
+  "barclays-jetblue-premier": {
+   "since": "2026-12-23",
+   "reason": "http_403"
+  },
+  "barclays-lufthansa": {
+   "since": "2026-12-23",
+   "reason": "http_403"
+  },
+  "barclays-wyndham-earner": {
+   "since": "2026-12-23",
+   "reason": "http_403"
+  },
+  "barclays-wyndham-earner-business": {
+   "since": "2026-12-23",
+   "reason": "http_403"
+  },
+  "barclays-wyndham-earner-plus": {
+   "since": "2026-12-23",
+   "reason": "http_403"
+  },
+  "barclays-wyndham-earner-premier": {
+   "since": "2026-12-23",
+   "reason": "http_403"
+  }
+ },
+ "alerted": {}
+}

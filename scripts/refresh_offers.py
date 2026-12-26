@@ -15,8 +15,11 @@ Usage:
     python3 scripts/refresh_offers.py                        # full run, all non-paused issuers
     python3 scripts/refresh_offers.py --dry-run --delay 3     # check and report only, write nothing
 
-Exit code: 0 unless a card could not be *read*: a page that errored or refused us (which is also what a block
-looks like), or several cards from one issuer vanishing at once (a redesign, or a block). A card that is plainly
+Exit code: 0 when the run did its job, even if one bank refused us or was down today: its cards keep their last known
+offers and dates, and the run prints a warning. 2 when something needs a person (see cardfinder/health.py): a card unread
+for three days in a row (repeated weekly, not daily, while it lasts), several cards from one issuer vanishing at once,
+half the issuers unreadable in one run, or our own code crashing on an issuer. Whatever was read is saved either way.
+How long each card has been unread is kept in cardfinder/unread_cards.json. A card that is plainly
 just gone (every page tried was a 404 or the wrong page) does not fail the run; it is listed in the file given
 by --missing-file, and scripts/report_missing_cards.py turns that into a GitHub issue asking the owner whether
 the card is discontinued (see cardfinder/missing.py). Such a card keeps its last known data meanwhile.
@@ -41,13 +44,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
+from cardfinder import health  # noqa: E402
 from cardfinder.build import build_parsed_offers  # noqa: E402
 from cardfinder.changelog import fee_change_entry, offer_change_entry, prepend_changelog_entry, remember_offer_values  # noqa: E402
 from cardfinder.cli import format_report, run, run_by_issuer, select_cards, split_paused  # noqa: E402
 from cardfinder.effective import effective_offers  # noqa: E402
 from cardfinder.fetchers import BROWSER_USER_AGENT, CachingFetcher, HttpFetcher, RenderedFetcher  # noqa: E402
 from cardfinder.hotels import HOTEL_SITES, format_site_result, merge_hotel_offers, read_sites  # noqa: E402
-from cardfinder.missing import missing_document, split_not_found  # noqa: E402
+from cardfinder.check import CardResult  # noqa: E402
+from cardfinder.discovery import Attempt  # noqa: E402
+from cardfinder.missing import missing_document, split_not_found, surged_ids  # noqa: E402
 from cardfinder.newcards import REJECT_DAYS, find_new_cards  # noqa: E402
 from cardfinder.refresh import merge_last_known  # noqa: E402
 from cardfinder.registry import (CARDS, CASH_PAID_AS_POINTS, ISSUERS, LAST_KNOWN_FEE_WAIVED, LAST_KNOWN_FEES,  # noqa: E402
@@ -59,6 +65,7 @@ FEES_PATH = os.path.join(HERE, "cardfinder", "last_known_fees.json")
 WAIVED_PATH = os.path.join(HERE, "cardfinder", "last_known_fee_waived.json")
 CHANGELOG_PATH = os.path.join(ROOT, "CHANGELOG.md")
 REJECTS_PATH = os.path.join(HERE, "cardfinder", "candidate_rejects.json")
+UNREAD_PATH = os.path.join(HERE, "cardfinder", "unread_cards.json")
 RECENT_VALUES_PATH = os.path.join(HERE, "cardfinder", "recent_offer_values.json")
 
 
@@ -79,20 +86,20 @@ def _write_cache_files(offers, fees, waived):
 
 
 def _read_hotel_sites(wanted_ids, delay):
-    """Read the hotel programs' own card pages (IHG, Hilton, Marriott) for the wanted cards. Needs a real browser: these
-    sites refuse plain requests. Never raises and never fails the run: a hotel page we cannot read just leaves each card
+    """Read the partner programs' own card pages (IHG, Hilton, Marriott, Alaska) for the wanted cards. The hotels need a
+    real browser: they refuse plain requests. Alaska's page is read with an ordinary plain request. Never raises and never fails the run: a hotel page we cannot read just leaves each card
     with the issuer's offer, so the problem is reported as a warning (an Actions annotation) instead."""
+    results = read_sites([s for s in HOTEL_SITES if s.page_data], HttpFetcher(delay=delay), wanted_ids)
     if not RenderedFetcher.available():
         print("::warning::Hotel card pages not read: Playwright is not installed.", flush=True)
-        return []
-    browser = RenderedFetcher(user_agent=BROWSER_USER_AGENT, channel="chromium")
-    try:
-        results = read_sites(HOTEL_SITES, CachingFetcher(browser), wanted_ids, sleep=time.sleep, delay=delay)
-    except Exception as e:  # a browser that will not start must not take down the issuer refresh
-        print(f"::warning::Hotel card pages not read: {type(e).__name__}: {e}", flush=True)
-        return []
-    finally:
-        browser.close()
+    else:
+        browser = RenderedFetcher(user_agent=BROWSER_USER_AGENT, channel="chromium")
+        try:
+            results += read_sites([s for s in HOTEL_SITES if not s.page_data], CachingFetcher(browser), wanted_ids, sleep=time.sleep, delay=delay)
+        except Exception as e:  # a browser that will not start must not take down the issuer refresh
+            print(f"::warning::Hotel card pages not read: {type(e).__name__}: {e}", flush=True)
+        finally:
+            browser.close()
     for r in results:
         print(format_site_result(r), flush=True)
         if r.status != "ok":
@@ -101,6 +108,26 @@ def _read_hotel_sites(wanted_ids, delay):
             if read.status == "not_found" and r.status == "ok":
                 print(f"::warning::{r.site} card page: no offer found for {read.card_id}.", flush=True)
     return results
+
+
+def _partner_only_results(hotel_results, partner_only):
+    """Results, for the unread-card count only, for cards whose partner page is their one source (their issuer is paused)."""
+    out = []
+    for site in hotel_results:
+        read = {r.card_id for r in site.reads if r.status == "found"}
+        for cid in next(s for s in HOTEL_SITES if s.name == site.site).cards:
+            if cid in partner_only:
+                out.append(CardResult(cid, partner_only[cid], "found") if cid in read else
+                           CardResult(cid, partner_only[cid], "not_found", attempts=[Attempt("partner", site.url, f"error: {site.site} page: {site.status}")]))
+    return out
+
+
+def _load_json(path, default):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
 
 
 def _look_for_new_cards(cards, results, http, rendered):
@@ -115,7 +142,7 @@ def _look_for_new_cards(cards, results, http, rendered):
     # "skipped" alone means nothing here (every discontinued or not-tracked card is skipped); only the circuit
     # breaker's skip, or an error page, says the issuer was misbehaving today.
     troubled = {c.issuer for c in cards for r in results
-                if r.card_id == c.id and ("Stopped after repeated error pages" in r.note or "page_error" in r.flags)}
+                if r.card_id == c.id and health.unread_reason(r) not in (None, "not found")}
     troubled |= {c.issuer for c in cards if ISSUERS[c.issuer].paused}   # a partly paused issuer's listings stay untouched
     issuers = {name: ISSUERS[name] for name in sorted({c.issuer for c in cards} - troubled)}
     if not issuers:
@@ -155,6 +182,7 @@ def main(argv=None):
     ap.add_argument("--include-paused", action="store_true", help="also request issuers marked paused (only when told the block has cleared)")
     ap.add_argument("--dry-run", action="store_true", help="check and report only; write nothing, rebuild nothing")
     ap.add_argument("--missing-file", help="write the cards that could not be found to this JSON file, for report_missing_cards.py")
+    ap.add_argument("--attention-file", help="when the run needs a person, write why to this Markdown file (the workflow posts it)")
     ap.add_argument("--new-cards-file", help="also look for untracked cards, and write any found to this JSON file, for report_new_cards.py")
     args = ap.parse_args(argv)
 
@@ -162,10 +190,13 @@ def main(argv=None):
     if not cards:
         sys.exit("No cards match.")
     wanted_ids = {c.id for c in cards if c.expected}   # before paused issuers are dropped: a hotel page is not the issuer's site
+    partner_only = {}
     if not args.include_paused:
+        everyone = cards
         cards, paused = split_paused(cards, ISSUERS)
         for issuer, reason in paused.items():
             print(f"Skipping {issuer}: {reason}", file=sys.stderr)
+        partner_only = {c.id: c.names[0] for c in everyone if c not in cards}
         if not cards:
             sys.exit("Nothing to check: every selected issuer is paused (see above).")
 
@@ -207,15 +238,31 @@ def main(argv=None):
     reviewable, unreadable = split_not_found(results, issuer_of)
     if reviewable:
         print(f"Not found, left for the owner to review: {', '.join(r.name for r in reviewable)}. Their last known data is kept.")
-    if unreadable:
-        print(f"Could not be read (an error or refusal, or a whole issuer missing at once): {', '.join(r.name for r in unreadable)}. Failing the run.")
-    status = 2 if unreadable else 0
+
+    today = datetime.date.today().isoformat()
+    name_of = {c.id: c.names[0] for c in CARDS}
+    checked = results + _partner_only_results(hotel_results, partner_only)
+    unread = health.prune(health.update(_load_json(UNREAD_PATH, {}), checked, {r.card_id for r in reviewable}, today), issuer_of)
+    for line in health.describe(unread, issuer_of, name_of):
+        print(f"::warning::Not read, last known offers kept: {line[2:].replace('**', '')}")
+    due = health.due_alerts(unread, issuer_of, today)
+    attention = [f"- {reason}" for reason in health.our_own_trouble(results, surged_ids(unreadable), issuer_of)]
+    attention += health.describe(unread, issuer_of, name_of, due)
+    unread["alerted"].update({issuer: today for issuer in due})
+    status = 2 if attention else 0
+    if attention:
+        print("Needs attention, failing the run:\n" + "\n".join(attention))
+        if args.attention_file:
+            with open(args.attention_file, "w") as f:
+                f.write("\n".join(attention) + "\n")
 
     if args.dry_run:
         print("Dry run: nothing written.")
         return status
 
-    today = datetime.date.today().isoformat()
+    with open(UNREAD_PATH, "w") as f:
+        json.dump(unread, f, indent=1)
+        f.write("\n")
     if args.missing_file:
         found_ids = [r.card_id for r in results if r.status in ("found", "found_via_fallback")]
         url_of = {c.id: (c.urls[0] if c.urls else None) for c in CARDS}
