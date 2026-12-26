@@ -85,7 +85,7 @@
   "issuer": "chase",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "Earn 100,000 points after you spend $6,000 on purchases in the first 3 months from account opening",
+  "sourceText": "Earn 100,000 points after you spend $6,000 in purchases in the first 3 months from account opening",
   "seenOn": "2026-12-26",
   "parsed": {
    "kind": "standard",
@@ -96,9 +96,7 @@
    "windowMonths": 3,
    "additionalTiers": [],
    "ceiling": false,
-   "notes": [
-    "an authorized-user or employee-card bonus is excluded"
-   ],
+   "notes": [],
    "displayedAsCash": null
   },
   "needsReview": false
@@ -347,7 +345,8 @@
    "additionalTiers": [],
    "ceiling": false,
    "notes": [
-    "counted the first part only (the rest depends on further bonus spending)"
+    "counted the first part only (the rest depends on further bonus spending)",
+    "a spend of $15,000 is mentioned but what it earns was not understood; please check"
    ],
    "displayedAsCash": null
   },
@@ -436,10 +435,12 @@
    "windowMonths": 3,
    "additionalTiers": [],
    "ceiling": false,
-   "notes": [],
+   "notes": [
+    "counted the first part only (the rest depends on further bonus spending)"
+   ],
    "displayedAsCash": null
   },
-  "needsReview": false
+  "needsReview": true
  },
  {
   "cardId": "chase-british-airways",
@@ -518,15 +519,13 @@
   "parsed": {
    "kind": "standard",
    "points": null,
-   "cashBack": 100.0,
+   "cashBack": 150.0,
    "freeNightAwards": 0,
-   "minSpend": null,
-   "windowMonths": null,
+   "minSpend": 500.0,
+   "windowMonths": 3,
    "additionalTiers": [],
    "ceiling": false,
-   "notes": [
-    "awarded on approval, no spend requirement"
-   ],
+   "notes": [],
    "displayedAsCash": null
   },
   "needsReview": false
@@ -571,7 +570,7 @@
    "additionalTiers": [],
    "ceiling": false,
    "notes": [
-    "awarded on approval, no spend requirement"
+    "awarded on approval or first use, no spend requirement"
    ],
    "displayedAsCash": null
   },
@@ -583,7 +582,7 @@
   "issuer": "chase",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "get a $150 $200 Amazon Gift Card instantly loaded into your Amazon account's Gift Card Balance on approval of your credit card application",
+  "sourceText": "get a $150 Strike through $200 Amazon Gift Card instantly loaded into your Amazon account's Gift Card Balance on approval of your credit card application",
   "seenOn": "2026-12-26",
   "parsed": {
    "kind": "standard",
@@ -595,7 +594,7 @@
    "additionalTiers": [],
    "ceiling": false,
    "notes": [
-    "awarded on approval, no spend requirement"
+    "awarded on approval or first use, no spend requirement"
    ],
    "displayedAsCash": null
   },
@@ -619,7 +618,7 @@
    "additionalTiers": [],
    "ceiling": false,
    "notes": [
-    "awarded on approval, no spend requirement"
+    "awarded on approval or first use, no spend requirement"
    ],
    "displayedAsCash": null
   },
@@ -667,7 +666,7 @@
    "additionalTiers": [],
    "ceiling": false,
    "notes": [
-    "awarded on approval, no spend requirement"
+    "awarded on approval or first use, no spend requirement"
    ],
    "displayedAsCash": null
   },
@@ -679,7 +678,7 @@
   "issuer": "chase",
   "cardKind": "business",
   "hasWelcomeOffer": true,
-  "sourceText": "Earn 150,000 200,000 points after you spend $30,000 on purchases in your first 6 months from account opening",
+  "sourceText": "Earn 150,000 strike through 200,000 points after you spend $30,000 on purchases in your first 6 months from account opening",
   "seenOn": "2026-12-26",
   "parsed": {
    "kind": "standard",
@@ -931,7 +930,7 @@
   "issuer": "amex",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "Earn $200 Cash Back after you spend $2,000 in purchases on your new Card in the first 6 months of Card Membership",
+  "sourceText": "As High As $200 Cash Back 1 after you spend $2,000 in purchases on your new Card within the first 6 months of Card Membership",
   "seenOn": "2026-12-26",
   "parsed": {
    "kind": "standard",
@@ -941,7 +940,7 @@
    "minSpend": 2000.0,
    "windowMonths": 6,
    "additionalTiers": [],
-   "ceiling": false,
+   "ceiling": true,
    "notes": [],
    "displayedAsCash": null
   },
@@ -1770,23 +1769,32 @@
   "issuer": "capone",
   "cardKind": "business",
   "hasWelcomeOffer": true,
-  "sourceText": "earn 150K bonus miles when you spend $40K and receive an additional 150K miles and a $1K travel credit when you reach $120K in spend",
+  "sourceText": "Earn 150K bonus miles when you spend $40K, plus another 150K miles when you spend $120K",
   "seenOn": "2026-12-26",
   "parsed": {
    "kind": "standard",
    "points": 150000.0,
-   "cashBack": 1300.0,
+   "cashBack": null,
    "freeNightAwards": 0,
    "minSpend": 40000.0,
-   "windowMonths": null,
-   "additionalTiers": [],
-   "ceiling": false,
-   "notes": [
-    "no time window found"
+   "windowMonths": 4,
+   "additionalTiers": [
+    {
+     "points": 150000.0,
+     "cashBack": null,
+     "minSpend": 120000.0,
+     "windowMonths": 4,
+     "note": "spend is a total from account opening, not on top of the first tier's spend",
+     "freeNightAwards": 0,
+     "spendBasis": "total",
+     "merchant": ""
+    }
    ],
+   "ceiling": false,
+   "notes": [],
    "displayedAsCash": null
   },
-  "needsReview": true
+  "needsReview": false
  },
  {
   "cardId": "wellsfargo-active-cash",
@@ -1838,7 +1846,7 @@
   "issuer": "wellsfargo",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "Earn 60,000 bonus points when you spend $4,000 in purchases in the first 3 months 1 \u2013 that\u2019s $600 toward your next trip $95 Annual Fee Important credit terms Apply now Offers may differ from time to time and depend on the marketing channel",
+  "sourceText": "Earn 60,000 bonus points when you spend $4,000 in purchases in the first 3 months 1 - that\u2019s $600 toward your next trip $95 Annual Fee Important Credit Terms Apply now Offers may differ from time to time and depend on the marketing channel",
   "seenOn": "2026-12-26",
   "parsed": {
    "kind": "standard",
@@ -2033,8 +2041,8 @@
   "issuer": "boa",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "Get 70,000 bonus points and a $99 Companion Fare (plus taxes and fees from $23) with this offer. To qualify, spend $2,500 or more on purchases within the first 90 days of opening your account",
-  "seenOn": "2026-11-04",
+  "sourceText": "Earn 70,000 bonus points + $99 Companion Fare Offer (plus taxes and fees from $23) after spending $2,500 or more on purchases within the first 90 days of account opening",
+  "seenOn": "2026-12-26",
   "parsed": {
    "kind": "standard",
    "points": 70000.0,
@@ -2049,9 +2057,9 @@
    ],
    "displayedAsCash": null
   },
-  "needsReview": false,
-  "stale": true,
-  "staleReason": "Bank of America blocks our automated reads of this card; the offer shown is the last one read or entered by hand."
+  "offerSource": "hotel",
+  "offerSourceUrl": "https://www.alaskaair.com/atmosrewards/content/credit-cards",
+  "needsReview": false
  },
  {
   "cardId": "boa-business-unlimited-cash",
@@ -2291,15 +2299,13 @@
    "cashBack": null,
    "freeNightAwards": 0,
    "minSpend": 1000.0,
-   "windowMonths": null,
+   "windowMonths": 3,
    "additionalTiers": [],
    "ceiling": false,
-   "notes": [
-    "no time window found"
-   ],
+   "notes": [],
    "displayedAsCash": null
   },
-  "needsReview": true
+  "needsReview": false
  },
  {
   "cardId": "fnbo-greenselect",
@@ -2331,15 +2337,13 @@
    "cashBack": null,
    "freeNightAwards": 0,
    "minSpend": 3000.0,
-   "windowMonths": null,
+   "windowMonths": 3,
    "additionalTiers": [],
    "ceiling": false,
-   "notes": [
-    "no time window found"
-   ],
+   "notes": [],
    "displayedAsCash": null
   },
-  "needsReview": true
+  "needsReview": false
  },
  {
   "cardId": "barclays-jetblue",
@@ -2429,6 +2433,7 @@
      "minSpend": 1000.0,
      "windowMonths": 6,
      "note": "",
+     "freeNightAwards": 0,
      "spendBasis": "more",
      "merchant": ""
     }
@@ -2483,6 +2488,7 @@
      "minSpend": 500.0,
      "windowMonths": 6,
      "note": "the spend must be at a specific merchant",
+     "freeNightAwards": 0,
      "spendBasis": "merchant",
      "merchant": "Hotels by Wyndham"
     }
@@ -2515,6 +2521,7 @@
      "minSpend": 750.0,
      "windowMonths": 6,
      "note": "the spend must be at a specific merchant",
+     "freeNightAwards": 0,
      "spendBasis": "merchant",
      "merchant": "Hotels by Wyndham"
     }
@@ -2820,7 +2827,7 @@
   "parsed": {
    "kind": "standard",
    "points": 50000.0,
-   "cashBack": 300.0,
+   "cashBack": null,
    "freeNightAwards": 0,
    "minSpend": 4000.0,
    "windowMonths": 3,
@@ -2837,8 +2844,8 @@
   "issuer": "boa",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "Earn 80,000 bonus points and a 25,000-point Global Companion Award after spending $4,000 or more on purchases within the first 90 days of opening your account",
-  "seenOn": "2026-11-04",
+  "sourceText": "Earn 80,000 bonus points and a 25,000-point Global Companion Award after spending $4,000 or more on purchases within the first 90 days of account opening",
+  "seenOn": "2026-12-26",
   "parsed": {
    "kind": "standard",
    "points": 80000.0,
@@ -2853,9 +2860,9 @@
    ],
    "displayedAsCash": null
   },
-  "needsReview": false,
-  "stale": true,
-  "staleReason": "Bank of America blocks our automated reads of this card; the offer shown is the last one read or entered by hand."
+  "offerSource": "hotel",
+  "offerSourceUrl": "https://www.alaskaair.com/atmosrewards/content/credit-cards",
+  "needsReview": false
  },
  {
   "cardId": "boa-air-france-klm",

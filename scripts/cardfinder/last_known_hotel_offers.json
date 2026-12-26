@@ -62,5 +62,17 @@
   "site": "marriott",
   "url": "https://www.marriott.com/credit-cards.mi",
   "text": "Earn 45,000 points after spending $1,000 on eligible purchases within the first 3 months of account opening"
+ },
+ "boa-alaska": {
+  "seen": "2026-12-26",
+  "site": "alaska",
+  "url": "https://www.alaskaair.com/atmosrewards/content/credit-cards",
+  "text": "Earn 70,000 bonus points + $99 Companion Fare Offer (plus taxes and fees from $23) after spending $2,500 or more on purchases within the first 90 days of account opening"
+ },
+ "boa-atmos-summit": {
+  "seen": "2026-12-26",
+  "site": "alaska",
+  "url": "https://www.alaskaair.com/atmosrewards/content/credit-cards",
+  "text": "Earn 80,000 bonus points and a 25,000-point Global Companion Award after spending $4,000 or more on purchases within the first 90 days of account opening"
  }
 }

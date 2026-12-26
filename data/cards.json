@@ -646,7 +646,11 @@
    "cashback"
   ],
   "welcomeBonus": {
-   "cashBack": 100.0
+   "cashBack": 150.0
+  },
+  "typicalMinSpend": {
+   "amount": 500.0,
+   "months": 3
   },
   "bonusRules": {
    "cooldownMonths": 24,
@@ -1147,7 +1151,8 @@
    "cashback"
   ],
   "welcomeBonus": {
-   "cashBack": 200.0
+   "cashBack": 200.0,
+   "ceiling": true
   },
   "typicalMinSpend": {
    "amount": 2000.0,
@@ -2236,7 +2241,18 @@
   ],
   "welcomeBonus": {
    "points": 150000.0,
-   "cashBack": 1300.0
+   "additionalTiers": [
+    {
+     "points": 150000.0,
+     "minSpend": 120000.0,
+     "windowMonths": 4,
+     "spendBasis": "total"
+    }
+   ]
+  },
+  "typicalMinSpend": {
+   "amount": 40000.0,
+   "months": 4
   },
   "unlocksTransfers": true,
   "sourceUrl": "https://www.capitalone.com/small-business/credit-cards/venture-x-business/",
@@ -2521,7 +2537,7 @@
    "cooldownBasis": "held"
   },
   "sourceUrl": "https://www.bankofamerica.com/credit-cards/products/alaska-airlines-credit-card/",
-  "verifiedOn": "2026-11-04"
+  "verifiedOn": "2026-12-26"
  },
  {
   "id": "boa-business-unlimited-cash",
@@ -2768,6 +2784,10 @@
   "welcomeBonus": {
    "points": 20000.0
   },
+  "typicalMinSpend": {
+   "amount": 1000.0,
+   "months": 3
+  },
   "sourceUrl": "https://www.fnbo.com/personal-banking/credit-cards/evergreen",
   "verifiedOn": "2026-12-26"
  },
@@ -2804,6 +2824,10 @@
   "unrankedReason": "The live offer read is garbled (a truncated sentence fragment); the true bonus is unclear.",
   "welcomeBonus": {
    "points": 20000.0
+  },
+  "typicalMinSpend": {
+   "amount": 3000.0,
+   "months": 3
   },
   "sourceUrl": "https://www.fnbo.com/small-business/credit-cards/evergreen",
   "verifiedOn": "2026-12-26"
@@ -3309,8 +3333,7 @@
    "transferable"
   ],
   "welcomeBonus": {
-   "points": 50000.0,
-   "cashBack": 300.0
+   "points": 50000.0
   },
   "typicalMinSpend": {
    "amount": 4000.0,
@@ -3344,7 +3367,7 @@
    "cooldownBasis": "held"
   },
   "sourceUrl": "https://www.bankofamerica.com/credit-cards/products/alaska-airlines-infinite-credit-card/",
-  "verifiedOn": "2026-11-04"
+  "verifiedOn": "2026-12-26"
  },
  {
   "id": "boa-air-france-klm",

@@ -24,6 +24,10 @@
    "since": "2026-12-23",
    "reason": "http_403"
   },
+  "barclays-hawaiian": {
+   "since": "2026-12-26",
+   "reason": "the page opened but no offer was recognised on it"
+  },
   "barclays-jetblue": {
    "since": "2026-12-23",
    "reason": "http_403"
@@ -61,5 +65,7 @@
    "reason": "http_403"
   }
  },
- "alerted": {}
+ "alerted": {
+  "barclays": "2026-12-26"
+ }
 }

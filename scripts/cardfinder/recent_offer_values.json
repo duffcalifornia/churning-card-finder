@@ -7,7 +7,7 @@
  },
  "amex-blue-cash-everyday": {
   "[\"standard\", null, 200.0, 0, 2000.0, 6, [], false, null]": "2026-12-26",
-  "[\"standard\", null, 200.0, 0, 2000.0, 6, [], true, null]": "2026-12-24"
+  "[\"standard\", null, 200.0, 0, 2000.0, 6, [], true, null]": "2026-12-26"
  },
  "amex-blue-cash-preferred": {
   "[\"standard\", null, 300.0, 0, 3000.0, 6, [], false, null]": "2026-12-26",
@@ -92,6 +92,7 @@
   "[\"standard\", 50000.0, null, 0, 500.0, 3, [], false, null]": "2026-12-26"
  },
  "barclays-hawaiian": {
+  "[\"standard\", 60000.0, null, 0, 1000.0, 3, [{\"cashBack\": null, \"freeNightAwards\": 0, \"merchant\": \"\", \"minSpend\": 1000.0, \"note\": \"\", \"points\": 10000.0, \"spendBasis\": \"more\", \"windowMonths\": 6}], false, null]": "2026-12-26",
   "[\"standard\", 60000.0, null, 0, 1000.0, 3, [{\"cashBack\": null, \"merchant\": \"\", \"minSpend\": 1000.0, \"note\": \"\", \"points\": 10000.0, \"spendBasis\": \"more\", \"windowMonths\": 6}], false, null]": "2026-12-26"
  },
  "barclays-jetblue": {
@@ -116,13 +117,16 @@
   "[\"standard\", 45000.0, null, 0, 3000.0, 3, [], false, null]": "2026-12-26"
  },
  "barclays-wyndham-earner-plus": {
+  "[\"standard\", 45000.0, null, 0, 1000.0, 3, [{\"cashBack\": null, \"freeNightAwards\": 0, \"merchant\": \"Hotels by Wyndham\", \"minSpend\": 500.0, \"note\": \"the spend must be at a specific merchant\", \"points\": 45000.0, \"spendBasis\": \"merchant\", \"windowMonths\": 6}], false, null]": "2026-12-26",
   "[\"standard\", 45000.0, null, 0, 1000.0, 3, [{\"cashBack\": null, \"merchant\": \"Hotels by Wyndham\", \"minSpend\": 500.0, \"note\": \"the spend must be at a specific merchant\", \"points\": 45000.0, \"spendBasis\": \"merchant\", \"windowMonths\": 6}], false, null]": "2026-12-26"
  },
  "barclays-wyndham-earner-premier": {
+  "[\"standard\", 90000.0, null, 0, 6000.0, 4, [{\"cashBack\": null, \"freeNightAwards\": 0, \"merchant\": \"Hotels by Wyndham\", \"minSpend\": 750.0, \"note\": \"the spend must be at a specific merchant\", \"points\": 30000.0, \"spendBasis\": \"merchant\", \"windowMonths\": 6}], false, null]": "2026-12-26",
   "[\"standard\", 90000.0, null, 0, 6000.0, 4, [{\"cashBack\": null, \"merchant\": \"Hotels by Wyndham\", \"minSpend\": 750.0, \"note\": \"the spend must be at a specific merchant\", \"points\": 30000.0, \"spendBasis\": \"merchant\", \"windowMonths\": 6}], false, null]": "2026-12-26"
  },
  "bilt-palladium": {
-  "[\"standard\", 50000.0, 300.0, 0, 4000.0, 3, [], false, null]": "2026-12-26"
+  "[\"standard\", 50000.0, 300.0, 0, 4000.0, 3, [], false, null]": "2026-12-26",
+  "[\"standard\", 50000.0, null, 0, 4000.0, 3, [], false, null]": "2026-12-26"
  },
  "boa-air-france-klm": {
   "[\"standard\", 50000.0, null, 0, 2000.0, 3, [], false, null]": "2026-12-26"
@@ -228,7 +232,9 @@
  },
  "capone-venture-x-business": {
   "[\"standard\", 150000.0, 1300.0, 0, 40000.0, null, [], false, null]": "2026-12-26",
-  "[\"standard\", 150000.0, null, 0, 40000.0, 4, [{\"cashBack\": null, \"merchant\": \"\", \"minSpend\": 120000.0, \"note\": \"spend is a total from account opening, not on top of the first tier's spend\", \"points\": 150000.0, \"spendBasis\": \"total\", \"windowMonths\": 4}], false, null]": "2026-12-22"
+  "[\"standard\", 150000.0, null, 0, 40000.0, 4, [{\"cashBack\": null, \"freeNightAwards\": 0, \"merchant\": \"\", \"minSpend\": 120000.0, \"note\": \"spend is a total from account opening, not on top of the first tier's spend\", \"points\": 150000.0, \"spendBasis\": \"total\", \"windowMonths\": 4}], false, null]": "2026-12-26",
+  "[\"standard\", 150000.0, null, 0, 40000.0, 4, [{\"cashBack\": null, \"merchant\": \"\", \"minSpend\": 120000.0, \"note\": \"spend is a total from account opening, not on top of the first tier's spend\", \"points\": 150000.0, \"spendBasis\": \"total\", \"windowMonths\": 4}], false, null]": "2026-12-22",
+  "[\"standard\", 150000.0, null, 0, 40000.0, null, [{\"cashBack\": 1000.0, \"freeNightAwards\": 0, \"merchant\": \"\", \"minSpend\": 120000.0, \"note\": \"spend is a total from account opening, not on top of the first tier's spend\", \"points\": 150000.0, \"spendBasis\": \"total\", \"windowMonths\": null}], false, null]": "2026-12-26"
  },
  "capone-ventureone": {
   "[\"standard\", 20000.0, null, 0, 500.0, 3, [], false, null]": "2026-12-26"
@@ -256,7 +262,8 @@
   "[\"standard\", null, 300.0, 0, 500.0, 3, [], false, null]": "2026-12-26"
  },
  "chase-disney-visa": {
-  "[\"standard\", null, 100.0, 0, null, null, [], false, null]": "2026-12-26"
+  "[\"standard\", null, 100.0, 0, null, null, [], false, null]": "2026-12-26",
+  "[\"standard\", null, 150.0, 0, 500.0, 3, [], false, null]": "2026-12-26"
  },
  "chase-doordash": {
   "null": "2026-12-26"
@@ -418,9 +425,11 @@
   "null": "2026-12-26"
  },
  "fnbo-evergreen": {
+  "[\"standard\", 20000.0, null, 0, 1000.0, 3, [], false, null]": "2026-12-26",
   "[\"standard\", 20000.0, null, 0, 1000.0, null, [], false, null]": "2026-12-26"
  },
  "fnbo-evergreen-business": {
+  "[\"standard\", 20000.0, null, 0, 3000.0, 3, [], false, null]": "2026-12-26",
   "[\"standard\", 20000.0, null, 0, 3000.0, null, [], false, null]": "2026-12-26"
  },
  "fnbo-getaway": {

@@ -7,7 +7,7 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | Chase Freedom Flex | 20,000 | - | - | $500 | 3 | - | - | advertised as $200 cash back but paid as ultimate-rewards points |
 | Chase Freedom Unlimited | 20,000 | - | - | $500 | 3 | - | - | advertised as $200 cash back but paid as ultimate-rewards points |
 | Chase Sapphire Preferred | 75,000 | - | - | $5,000 | 3 | - | - |  |
-| Chase Sapphire Reserve | 100,000 | - | - | $6,000 | 3 | - | - | an authorized-user or employee-card bonus is excluded |
+| Chase Sapphire Reserve | 100,000 | - | - | $6,000 | 3 | - | - |  |
 | United Explorer Card | 70,000 | - | - | $3,000 | 3 | - | - | an authorized-user or employee-card bonus is excluded |
 | United Gateway Card | 40,000 | - | - | $1,000 | 3 | - | - | an authorized-user or employee-card bonus is excluded |
 | United Quest Card | 80,000 | - | - | $4,000 | 3 | - | - |  |
@@ -18,20 +18,20 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | IHG One Rewards Premier Credit Card | 140,000 | - | - | $3,000 | 3 | - | - |  |
 | IHG One Rewards Premier Select Credit Card | 150,000 | - | - | $4,000 | 3 | - | - |  |
 | IHG One Rewards Credit Card | 80,000 | - | - | $2,000 | 3 | - | - |  |
-| World of Hyatt Credit Card | 30,000 | - | - | $3,000 | 3 | - | - | REVIEW: counted the first part only (the rest depends on further bonus spending) |
+| World of Hyatt Credit Card | 30,000 | - | - | $3,000 | 3 | - | - | REVIEW: counted the first part only (the rest depends on further bonus spending); a spend of $15,000 is mentioned but what it earns was not understood; please check |
 | Southwest Rapid Rewards Plus Credit Card | 50,000 | - | - | $1,000 | 3 | - | - |  |
 | Southwest Rapid Rewards Premier Credit Card | 55,000 | - | - | $1,500 | 3 | - | - |  |
 | Southwest Rapid Rewards Priority Credit Card | 60,000 | - | - | $2,000 | 3 | - | - |  |
-| Air Canada Aeroplan Card | 60,000 | - | - | $3,000 | 3 | - | - |  |
+| Air Canada Aeroplan Card | 60,000 | - | - | $3,000 | 3 | - | - | REVIEW: counted the first part only (the rest depends on further bonus spending) |
 | British Airways Visa Signature Card | 75,000 | - | - | $5,000 | 3 | - | - |  |
 | Aer Lingus Visa Signature Card | 75,000 | - | - | $5,000 | 3 | - | - |  |
 | Iberia Visa Signature Card | 75,000 | - | - | $5,000 | 3 | - | - |  |
-| Disney Visa Card | - | $100 | - | - | - | - | - | awarded on approval, no spend requirement |
+| Disney Visa Card | - | $150 | - | $500 | 3 | - | - |  |
 | Disney Premier Visa Card | - | $300 | - | $500 | 3 | - | - |  |
-| Disney Inspire Visa Card | - | $300 | - | - | - | - | - | awarded on approval, no spend requirement |
-| Prime Visa Credit Card | - | $200 | - | - | - | - | - | awarded on approval, no spend requirement |
-| Amazon Visa Credit Card | - | $60 | - | - | - | - | - | awarded on approval, no spend requirement |
-| Instacart Mastercard | - | $50 | - | - | - | - | - | awarded on approval, no spend requirement |
+| Disney Inspire Visa Card | - | $300 | - | - | - | - | - | awarded on approval or first use, no spend requirement |
+| Prime Visa Credit Card | - | $200 | - | - | - | - | - | awarded on approval or first use, no spend requirement |
+| Amazon Visa Credit Card | - | $60 | - | - | - | - | - | awarded on approval or first use, no spend requirement |
+| Instacart Mastercard | - | $50 | - | - | - | - | - | awarded on approval or first use, no spend requirement |
 | Sapphire Reserve for Business | 200,000 | - | - | $30,000 | 6 | - | - | struck-through pair (old and new figures); used the second, 200,000; please check |
 | Ink Business Unlimited Credit Card | 75,000 | - | - | $6,000 | 3 | - | - | advertised as $750 cash back but paid as ultimate-rewards points |
 | Ink Business Premier Credit Card | - | $1,000 | - | $10,000 | 3 | - | - |  |
@@ -43,7 +43,7 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | Southwest Rapid Rewards Premier Business Credit Card | 60,000 | - | - | $3,000 | 3 | - | - |  |
 | American Express Gold Card | 100,000 | - | - | $8,000 | 6 | - | yes |  |
 | Platinum Card | 175,000 | - | - | $12,000 | 6 | - | yes |  |
-| Blue Cash Everyday Card | - | $200 | - | $2,000 | 6 | - | - |  |
+| Blue Cash Everyday Card | - | $200 | - | $2,000 | 6 | - | yes |  |
 | Blue Cash Preferred Card | - | $300 | - | $3,000 | 6 | - | - |  |
 | Delta SkyMiles Blue American Express Card | 10,000 | - | - | $1,000 | 6 | - | - |  |
 | Delta SkyMiles Gold American Express Card | 80,000 | - | - | $2,000 | 6 | - | yes |  |
@@ -81,7 +81,7 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | Savor Rewards | - | $200 | - | $500 | 3 | - | - |  |
 | Spark Cash Plus | - | $2,000 | - | $30,000 | 3 | - | - |  |
 | Spark Cash Select | - | $1,000 | - | $10,000 | 3 | - | - |  |
-| Venture X Business | 150,000 | $1,300 | - | $40,000 | - | - | - | REVIEW: no time window found |
+| Venture X Business | 150,000 | - | - | $40,000 | 4 | 150,000 pts after $120,000 in 4 mo | - |  |
 | Wells Fargo Active Cash Card | - | $100 | - | $500 | 3 | - | - |  |
 | Wells Fargo Autograph Visa Card | 20,000 | - | - | $1,000 | 3 | - | - |  |
 | Wells Fargo Autograph Journey Visa Card | 60,000 | - | - | $4,000 | 3 | - | - |  |
@@ -92,7 +92,7 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | Bank of America Travel Rewards Credit Card | 25,000 | - | - | $1,000 | 3 | - | - | STALE (issuer paused):  |
 | Bank of America Premium Rewards Credit Card | 60,000 | - | - | $4,000 | 3 | - | - | STALE (issuer paused):  |
 | Bank of America Premium Rewards Elite Credit Card | 75,000 | - | - | $5,000 | 3 | - | - | STALE (issuer paused):  |
-| Atmos Rewards Ascent Visa Signature Credit Card | 70,000 | - | - | $2,500 | 3 | - | - | STALE (issuer paused): also includes a companion fare, certificate or award (not valued) |
+| Atmos Rewards Ascent Visa Signature Credit Card | 70,000 | - | - | $2,500 | 3 | - | - | also includes a companion fare, certificate or award (not valued) |
 | Business Advantage Unlimited Cash Rewards Mastercard | - | $500 | - | $5,000 | 3 | - | - |  |
 | Business Advantage Customized Cash Rewards Mastercard | - | $500 | - | $5,000 | 3 | - | - |  |
 | Business Advantage Travel Rewards World Mastercard | 50,000 | - | - | $5,000 | 3 | - | - |  |
@@ -102,8 +102,8 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | U.S. Bank Cash+ Visa Signature Card | - | $200 | - | $1,000 | 3 | - | - | a repeated amount was merged into one |
 | U.S. Bank Business Altitude Connect Visa Signature Card | 75,000 | - | - | $6,000 | 6 | - | - |  |
 | U.S. Bank Triple Cash Rewards Visa Business Card | - | $750 | - | $6,000 | 6 | - | - |  |
-| Evergreen Credit Card | 20,000 | - | - | $1,000 | - | - | - | REVIEW: no time window found |
-| Evergreen Business Edition Credit Card | 20,000 | - | - | $3,000 | - | - | - | REVIEW: no time window found |
+| Evergreen Credit Card | 20,000 | - | - | $1,000 | 3 | - | - |  |
+| Evergreen Business Edition Credit Card | 20,000 | - | - | $3,000 | 3 | - | - |  |
 | JetBlue Card | 10,000 | - | - | $1,000 | 3 | - | - |  |
 | JetBlue Plus Card | 60,000 | - | - | $1,000 | 3 | - | - |  |
 | JetBlue Premier Card | 80,000 | - | - | $5,000 | 3 | - | - |  |
@@ -123,8 +123,8 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | Discover it Chrome Gas & Restaurants Credit Card | - | - | - | - | - | - | - | first-year match of what is earned; no fixed bonus amount |
 | Discover it Miles Credit Card | - | - | - | - | - | - | - | first-year match of what is earned; no fixed bonus amount |
 | Discover it Student Cash Back Credit Card | - | $100 | - | $300 | 3 | - | - |  |
-| Bilt Palladium Card | 50,000 | $300 | - | $4,000 | 3 | - | - |  |
-| Atmos Rewards Summit Visa Infinite Credit Card | 80,000 | - | - | $4,000 | 3 | - | - | STALE (issuer paused): also includes a companion fare, certificate or award (not valued) |
+| Bilt Palladium Card | 50,000 | - | - | $4,000 | 3 | - | - |  |
+| Atmos Rewards Summit Visa Infinite Credit Card | 80,000 | - | - | $4,000 | 3 | - | - | also includes a companion fare, certificate or award (not valued) |
 | Air France KLM Visa Signature Credit Card | 50,000 | - | - | $2,000 | 3 | - | - | STALE (issuer paused):  |
 | Allways Rewards Visa Card | 30,000 | - | - | $1,500 | 3 | - | - | STALE (issuer paused):  |
 | Norwegian Cruise Line World Mastercard | 20,000 | - | - | $1,000 | 3 | - | - | STALE (issuer paused):  |
