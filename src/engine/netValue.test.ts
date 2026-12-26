@@ -6,7 +6,8 @@ import valuationsJson from "../../data/valuations.json";
 
 const valuations = valuationsJson as unknown as Valuations;
 const real = new Map((cardsJson as unknown as Card[]).map((c) => [c.id, c]));
-const get = (id: string) => real.get(id)!;
+/** A real card with a fixed offer: its currency and rules are ours, but its live offer changes without notice. */
+const withOffer = (id: string, welcomeBonus: Card["welcomeBonus"]): Card => ({ ...real.get(id)!, welcomeBonus });
 const card = (extra: Partial<Card>): Card => ({
   id: "x", name: "x", issuer: "citi", kind: "personal", recommendable: true, annualFee: 0, reportsToPersonal: true, verifiedOn: "2026-01-01", ...extra,
 });
@@ -75,29 +76,25 @@ describe("netValue", () => {
 
 describe("value of real cards", () => {
   it("values Ink Business Cash's 75,000 Ultimate Rewards at 1.5 cents unlocked and 1.0 otherwise", () => {
-    expect(bonusValue(get("chase-ink-cash"), valuations, true)).toBeCloseTo(1125);
-    expect(bonusValue(get("chase-ink-cash"), valuations, false)).toBeCloseTo(750);
+    const c = withOffer("chase-ink-cash", { points: 75000 });
+    expect(bonusValue(c, valuations, true)).toBeCloseTo(1125);
+    expect(bonusValue(c, valuations, false)).toBeCloseTo(750);
   });
   it("values a free night certificate card with the stored certificate value", () => {
-    const c = get("amex-hilton-surpass");
+    const certificate = valuations.freeNightCertificates["hilton"]!;
+    const c = withOffer("amex-hilton-surpass", { points: 130000, freeNights: 1, otherValue: certificate });
     const cpp = valuations.values["hilton-honors"] as number;
-    expect(bonusValue(c, valuations, false)).toBeCloseTo((130000 * cpp) / 100 + valuations.freeNightCertificates["hilton"]!);
+    expect(bonusValue(c, valuations, false)).toBeCloseTo((130000 * cpp) / 100 + certificate);
   });
   it("adds Aeroplan's second tier", () => {
-    const c = get("chase-aeroplan");
-    const first = c.welcomeBonus!.points!;
-    const tier = c.welcomeBonus!.additionalTiers![0]!.points ?? 0;
+    const c = withOffer("chase-aeroplan", { points: 75000, additionalTiers: [{ points: 40000, minSpend: 20000, windowMonths: 12, spendBasis: "total" }] });
     const cpp = valuations.values["aeroplan"] as number;
-    expect(bonusValue(c, valuations, false)).toBeCloseTo(((first + tier) * cpp) / 100);
+    expect(bonusValue(c, valuations, false)).toBeCloseTo(((75000 + 40000) * cpp) / 100);
   });
   it("can value every ranked card in the catalog", () => {
-    let n = 0;
-    for (const c of real.values()) {
-      if (c.recommendable && !c.unrankedReason) {
-        expect(Number.isFinite(netValue(c, valuations, true)), c.id).toBe(true);
-        n++;
-      }
-    }
-    expect(n).toBe(127); // was 126 before Discover it Cash Back got a fixed $200 bonus, 2026-11-01; 125 before the AT&T Points Plus Card was added, 2026-10-07 (124 before the JetBlue Business Card, 2026-10-07; 123 before the IHG One Rewards Premier Select Credit Card, 2026-10-01; 122 before Barclays Hawaiian Airlines, 2026-09-23)
+    // No fixed count: it moved with every card added, dropped or newly given an offer.
+    const ranked = [...real.values()].filter((c) => c.recommendable && !c.unrankedReason);
+    expect(ranked.length).toBeGreaterThan(50);
+    for (const c of ranked) expect(Number.isFinite(netValue(c, valuations, true)), c.id).toBe(true);
   });
 });

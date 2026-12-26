@@ -289,7 +289,7 @@ describe("hardExclusion: velocity rules on the real catalog", () => {
   const real = new Map(catalog.map((c) => [c.id, c]));
   const standing = (cards: NonNullable<Player["history"]["cards"]>, extra: Partial<Player> = {}) => {
     const p = player({ history: { cards }, ...extra });
-    return { p, c: { household: household(), derived: computeDerived(p, catalog), catalog, currencies: REAL_CURRENCIES, programs: REAL_PROGRAMS, unlock: ALL_UNLOCKED, marriottMatrix: { rules: {}, matrix: {} } } };
+    return { p, c: { household: household({ maxAnnualFee: null, spend3Months: 1e9, spend6Months: 1e9 }), derived: computeDerived(p, catalog), catalog, currencies: REAL_CURRENCIES, programs: REAL_PROGRAMS, unlock: ALL_UNLOCKED, marriottMatrix: { rules: {}, matrix: {} } } };
   };
 
   it("hides a Chase Ink card at 3/24 but still allows Sapphire Preferred, using real card data", () => {
@@ -307,7 +307,7 @@ describe("hardExclusion: velocity rules on the real catalog", () => {
       "amex-blue-cash-everyday": { current: 1, approved: { gt48: 1 } },
     });
     expect(hardExclusion(p, real.get("amex-delta-platinum")!, c)?.kind).toBe("amexCardLimits");
-    expect(hardExclusion(p, real.get("amex-platinum")!, { ...c, household: household({ maxAnnualFee: 1000 }) })).toBeNull(); // a charge card: separate limit
+    expect(hardExclusion(p, real.get("amex-platinum")!, c)).toBeNull(); // a charge card: separate limit
   });
 });
 
@@ -325,7 +325,8 @@ describe("hardExclusion: real catalog", () => {
   });
 
   it("applies the annual fee limit to the Amex Platinum", () => {
-    expect(hardExclusion(player(), get("amex-platinum"), ctx({ maxAnnualFee: 500 }))?.kind).toBe("annualFee");
-    expect(hardExclusion(player(), get("amex-platinum"), ctx({ maxAnnualFee: 900 }))).toBeNull();
+    const platinum: Card = { ...get("amex-platinum"), annualFee: 895, firstYearFeeWaived: false, typicalMinSpend: { amount: 8000, months: 6 } };
+    expect(hardExclusion(player(), platinum, ctx({ maxAnnualFee: 500 }))?.kind).toBe("annualFee");
+    expect(hardExclusion(player(), platinum, ctx({ maxAnnualFee: 900 }))).toBeNull();
   });
 });
