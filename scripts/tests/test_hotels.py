@@ -1,4 +1,4 @@
-import datetime
+import json
 import unittest
 
 from cardfinder.hotels import HotelSite, block_lines, merge_hotel_offers, read_site, read_sites
@@ -69,6 +69,42 @@ class ReadSite(unittest.TestCase):
         self.assertEqual(read_site(SITE, Fetcher("<html><body>Access Denied. You don't have permission</body></html>")).status, "error_page")
         self.assertEqual(read_site(SITE, Fetcher("<main><h1>Our cards</h1><p>Earn 50,000 points after you spend $1,000</p></main>")).status,
                          "no_cards_recognised")
+
+
+class PageData(unittest.TestCase):
+    """Alaska's page: the cards are in the page's own data block, not in its visible markup."""
+
+    SITE = HotelSite("air", "https://air.example/cards", {"boa-x": ["ascent"], "boa-y": ["summit"]}, page_data=True)
+
+    def entry(self, tag, headline, sub, title="default multicard product-lineup - bonus"):
+        return {"title": title, "tags": [tag], "headline": {"large": "", "small": headline}, "subheadline": {"small": sub}}
+
+    def read(self, *entries):
+        data = json.dumps({"props": {"blocks": [{"block": {"content": list(entries)}}]}})
+        result = read_site(self.SITE, Fetcher(f'<html><script id="__NEXT_DATA__" type="application/json">{data}</script></html>'))
+        return result, {r.card_id: r.offer and r.offer.text for r in result.reads}
+
+    ASCENT = ("Earn 70,000 bonus points\u200b", "after spending $2,500 or more on purchases within the first 90 days of account opening.")
+    TEXT = "Earn 70,000 bonus points after spending $2,500 or more on purchases within the first 90 days of account opening"
+
+    def test_each_card_gets_the_offer_under_its_own_tag(self):
+        result, offers = self.read(self.entry("ascent", *self.ASCENT))
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(offers, {"boa-x": self.TEXT, "boa-y": None})
+
+    def test_an_old_campaign_banner_is_ignored(self):
+        old = self.entry("ascent", "Earn 90,000 bonus points", self.ASCENT[1], title="segment-ascent-banner")
+        self.assertEqual(self.read(old, self.entry("ascent", *self.ASCENT))[1]["boa-x"], self.TEXT)
+
+    def test_conflicting_or_incomplete_offers_are_not_read(self):
+        other = self.entry("ascent", "Earn 90,000 bonus points", self.ASCENT[1])
+        self.assertIsNone(self.read(self.entry("ascent", *self.ASCENT), other)[1]["boa-x"])
+        self.assertIsNone(self.read(self.entry("ascent", self.ASCENT[0], "with qualifying purchases"))[1]["boa-x"])
+
+    def test_a_redesigned_page_is_reported(self):
+        self.assertEqual(self.read()[0].status, "no_cards_recognised")
+        self.assertEqual(read_site(self.SITE, Fetcher('<script id="__NEXT_DATA__">{oops</script>')).status, "no_cards_recognised")
+        self.assertEqual(read_site(self.SITE, Fetcher("<p>hi</p>")).status, "no_cards_recognised")
 
 
 class ReadSites(unittest.TestCase):

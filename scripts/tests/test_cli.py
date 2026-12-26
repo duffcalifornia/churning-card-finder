@@ -176,12 +176,20 @@ class ByIssuer(unittest.TestCase):
         results = run_by_issuer([card("a", "chase"), card("c", "amex")], check)
         self.assertTrue(all("same_page_as_another_card" in r.flags for r in results))
 
-    def test_an_issuer_that_raises_fails_the_run(self):
-        def check(issuer, issuer_cards):
-            raise RuntimeError("boom")
+    def test_an_issuer_that_raises_is_unread_and_leaves_the_others_alone(self):
+        import contextlib
+        import io
 
-        with self.assertRaises(RuntimeError):
-            run_by_issuer([card("a")], check)
+        def check(issuer, issuer_cards):
+            if issuer == "chase":
+                raise RuntimeError("boom")
+            return [CardResult(c.id, c.names[0], "found", url=f"https://{c.id}") for c in issuer_cards]
+
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            a, c = run_by_issuer([card("a", "chase"), card("c", "amex")], check)
+        self.assertEqual((a.status, a.flags, c.status), ("not_found", ["crashed"], "found"))
+        self.assertIn("boom", a.attempts[0].outcome)
+        self.assertIn("Traceback", err.getvalue())
 
 
 if __name__ == "__main__":

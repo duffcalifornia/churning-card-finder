@@ -87,9 +87,9 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | Wells Fargo Autograph Journey Visa Card | 60,000 | - | - | $4,000 | 3 | - | - |  |
 | Wells Fargo Choice Privileges Mastercard | 40,000 | - | - | $1,000 | 3 | - | - |  |
 | Wells Fargo Signify Business Cash Card | - | $500 | - | $5,000 | 3 | - | - |  |
-| Bank of America Customized Cash Rewards Credit Card | - | $200 | - | $1,000 | 3 | - | - |  |
-| Bank of America Unlimited Cash Rewards Credit Card | - | $250 | - | $1,000 | 3 | - | - |  |
-| Bank of America Travel Rewards Credit Card | 25,000 | - | - | $1,000 | 3 | - | - |  |
+| Bank of America Customized Cash Rewards Credit Card | - | $200 | - | $1,000 | 3 | - | - | STALE (issuer paused):  |
+| Bank of America Unlimited Cash Rewards Credit Card | - | $250 | - | $1,000 | 3 | - | - | STALE (issuer paused):  |
+| Bank of America Travel Rewards Credit Card | 25,000 | - | - | $1,000 | 3 | - | - | STALE (issuer paused):  |
 | Bank of America Premium Rewards Credit Card | 60,000 | - | - | $4,000 | 3 | - | - | STALE (issuer paused):  |
 | Bank of America Premium Rewards Elite Credit Card | 75,000 | - | - | $5,000 | 3 | - | - | STALE (issuer paused):  |
 | Atmos Rewards Ascent Visa Signature Credit Card | 70,000 | - | - | $2,500 | 3 | - | - | STALE (issuer paused): also includes a companion fare, certificate or award (not valued) |

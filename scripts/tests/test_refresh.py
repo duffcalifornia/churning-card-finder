@@ -72,6 +72,12 @@ class MergeLastKnown(unittest.TestCase):
         self.assertEqual(fees["a"], 95.0)
         self.assertEqual(offers["a"]["text"], "Earn 10,000 points")
 
+    def test_an_offer_taken_from_the_cache_keeps_the_date_it_was_really_read(self):
+        # The page errored, so check_card fell back to the last known offer; that is not a read of it.
+        old = {"a": {"seen": "2026-11-04", "text": "old offer"}}
+        r = found("a", offer=Offer(text="old offer", method="last_known"))
+        self.assertEqual(merge_last_known([r], old, {}, set(), "2026-11-10")[0], old)
+
     def test_a_found_card_with_no_offer_this_run_keeps_its_old_offer(self):
         old_offers = {"a": {"seen": "2026-01-01", "text": "old offer"}}
         offers, fees, _ = merge_last_known([found("a", fee=Fee(text="$0", amount=0.0))], old_offers, {}, set(), TODAY)
@@ -115,7 +121,7 @@ class WriteCacheFilesPreservesOrder(unittest.TestCase):
         importlib.reload(refresh_offers)
         self.mod = refresh_offers
         self.tmp = {}
-        for attr in ("OFFERS_PATH", "FEES_PATH", "WAIVED_PATH", "RECENT_VALUES_PATH"):
+        for attr in ("OFFERS_PATH", "FEES_PATH", "WAIVED_PATH", "RECENT_VALUES_PATH", "UNREAD_PATH"):
             f = tempfile.NamedTemporaryFile(suffix=".json", delete=False)
             f.close()
             self.tmp[attr] = (getattr(refresh_offers, attr), f.name)
@@ -169,7 +175,7 @@ class MainWritesTheChangelogTests(unittest.TestCase):
         importlib.reload(refresh_offers)
         self.mod = refresh_offers
         self.tmp = {}
-        for attr in ("OFFERS_PATH", "FEES_PATH", "WAIVED_PATH", "RECENT_VALUES_PATH"):
+        for attr in ("OFFERS_PATH", "FEES_PATH", "WAIVED_PATH", "RECENT_VALUES_PATH", "UNREAD_PATH"):
             f = tempfile.NamedTemporaryFile(suffix=".json", delete=False)
             f.write(b"{}")
             f.close()
@@ -252,7 +258,7 @@ class MainTreatsMissingCardsAsReviewNotFailure(unittest.TestCase):
         self.mod = refresh_offers
         self.tmp_paths = []
         self.orig_paths = {}
-        for attr in ("OFFERS_PATH", "FEES_PATH", "WAIVED_PATH", "RECENT_VALUES_PATH"):
+        for attr in ("OFFERS_PATH", "FEES_PATH", "WAIVED_PATH", "RECENT_VALUES_PATH", "UNREAD_PATH"):
             f = tempfile.NamedTemporaryFile(suffix=".json", delete=False)
             f.write(b"{}")
             f.close()
@@ -296,13 +302,33 @@ class MainTreatsMissingCardsAsReviewNotFailure(unittest.TestCase):
         self.assertEqual([m["id"] for m in doc["missing"]], ["usbank-business-shield"])
         self.assertEqual(doc["found"], ["chase-sapphire-preferred"])
 
-    def test_a_card_that_could_not_be_read_still_fails_the_run(self):
+    def _blocked(self):
         from cardfinder.discovery import Attempt
 
-        blocked = CardResult("usbank-business-shield", "Business Shield Visa Card", "not_found",
-                             attempts=[Attempt("known_url", "https://x/a", "http_403")])
-        self.assertEqual(self._main([blocked]), 2)
+        return CardResult("usbank-business-shield", "Business Shield Visa Card", "not_found",
+                          attempts=[Attempt("known_url", "https://x/a", "http_403")])
+
+    def _unread_since(self, days_ago):
+        import datetime
+
+        since = (datetime.date.today() - datetime.timedelta(days=days_ago)).isoformat()
+        with open(self.mod.UNREAD_PATH, "w") as f:
+            json.dump({"cards": {"usbank-business-shield": {"since": since, "reason": "http_403"}}, "alerted": {}}, f)
+
+    def test_a_card_refused_for_one_day_is_recorded_but_does_not_fail_the_run_or_ask_if_it_is_discontinued(self):
+        self.assertEqual(self._main([self._blocked()]), 0)
         self.assertEqual(json.load(open(self.missing_file))["missing"], [])
+        self.assertEqual(json.load(open(self.mod.UNREAD_PATH))["cards"]["usbank-business-shield"]["reason"], "http_403")
+
+    def test_a_card_unread_for_three_days_fails_the_run_once_then_not_again_the_next_day(self):
+        self._unread_since(2)
+        self.assertEqual(self._main([self._blocked()]), 2)
+        self.assertEqual(self._main([self._blocked()]), 0)
+
+    def test_a_read_clears_the_record(self):
+        self._unread_since(5)
+        self.assertEqual(self._main([found("usbank-business-shield")]), 0)
+        self.assertEqual(json.load(open(self.mod.UNREAD_PATH)), {"cards": {}, "alerted": {}})
 
 
 class MainWritesNewCardFiles(MainTreatsMissingCardsAsReviewNotFailure):

@@ -1,9 +1,11 @@
 """Selecting cards, running checks and reporting results."""
 import dataclasses
 import json
+import traceback
 from concurrent.futures import ThreadPoolExecutor
 
 from .check import CardResult, check_card
+from .discovery import Attempt
 
 
 def select_cards(cards, issuer, name_filter):
@@ -91,14 +93,26 @@ def run_by_issuer(cards, check_issuer, workers=4):
     """Check each issuer's cards in its own thread: check_issuer(issuer, its cards) -> results, normally run() with
     fetchers of that thread's own. Requests to any one issuer stay one at a time with the usual delay between them;
     only different issuers overlap, so no issuer sees more traffic than a sequential run. Results come back in the
-    order of cards."""
+    order of cards.
+
+    An issuer whose check raises (a bug of ours, on a page nobody expected) does not take the other issuers' reads down
+    with it: its cards come back unread with a "crashed" flag, which always fails the run (see cardfinder.health)."""
     groups = {}
     for c in cards:
         groups.setdefault(c.issuer, []).append(c)
     # Biggest issuers first, so the longest one is never the last to start.
     order = sorted(groups, key=lambda name: -len(groups[name]))
+
+    def guarded(name, issuer_cards):
+        try:
+            return check_issuer(name, issuer_cards)
+        except Exception as e:
+            traceback.print_exc()
+            return [CardResult(c.id, c.names[0], "not_found", flags=["crashed"],
+                               attempts=[Attempt("check", "", f"error: {type(e).__name__}: {e}")]) for c in issuer_cards if c.expected]
+
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        futures = [pool.submit(check_issuer, name, groups[name]) for name in order]
+        futures = [pool.submit(guarded, name, groups[name]) for name in order]
         results = [r for f in futures for r in f.result()]
     position = {c.id: i for i, c in enumerate(cards)}
     return flag_shared_pages(sorted(results, key=lambda r: position.get(r.card_id, len(cards))))

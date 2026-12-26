@@ -6,6 +6,10 @@ its existing cached entry untouched, exactly like the fallback check_card() itse
 fails. A missing offer or fee on an otherwise-found card (one read worked, the other didn't) leaves that
 one field's old value alone rather than dropping it.
 
+An offer check_card() itself took from the cache (method "last_known": the page errored, or showed no offer) is not a
+read, so it never gets today's date. It used to, which made offers nobody had read for weeks look current: three Bank of
+America cards showed 2026-11-10 when the last real read was 2026-11-04.
+
 Pure: never mutates its inputs, makes no network or file requests.
 """
 
@@ -19,7 +23,7 @@ def merge_last_known(results, last_offers, last_fees, waived_fee_ids, today):
     for r in results:
         if r.status not in ("found", "found_via_fallback"):
             continue
-        if r.offer:
+        if r.offer and r.offer.method != "last_known":
             entry = {"seen": today, "text": r.offer.text}
             if r.offer.full_text and r.offer.full_text != r.offer.text:
                 entry["full_text"] = r.offer.full_text

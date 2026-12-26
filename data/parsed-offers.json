@@ -1914,7 +1914,7 @@
   "cardKind": "personal",
   "hasWelcomeOffer": true,
   "sourceText": "$200 cash rewards bonus after making at least $1,000 in purchases in the first 90 days of your account opening Double your choice category cash back Choose which category y",
-  "seenOn": "2026-11-10",
+  "seenOn": "2026-11-04",
   "parsed": {
    "kind": "standard",
    "points": null,
@@ -1927,7 +1927,9 @@
    "notes": [],
    "displayedAsCash": null
   },
-  "needsReview": false
+  "needsReview": false,
+  "stale": true,
+  "staleReason": "Bank of America blocks our automated reads of this card; the offer shown is the last one read or entered by hand."
  },
  {
   "cardId": "boa-unlimited-cash",
@@ -1936,7 +1938,7 @@
   "cardKind": "personal",
   "hasWelcomeOffer": true,
   "sourceText": "$250 cash rewards bonus after making at least $1,000 in purchases in the first 90 days of your account opening No annual fee \u2020 Enjoy no annual fee while earning unlimited c",
-  "seenOn": "2026-11-10",
+  "seenOn": "2026-11-04",
   "parsed": {
    "kind": "standard",
    "points": null,
@@ -1949,7 +1951,9 @@
    "notes": [],
    "displayedAsCash": null
   },
-  "needsReview": false
+  "needsReview": false,
+  "stale": true,
+  "staleReason": "Bank of America blocks our automated reads of this card; the offer shown is the last one read or entered by hand."
  },
  {
   "cardId": "boa-travel-rewards",
@@ -1958,7 +1962,7 @@
   "cardKind": "personal",
   "hasWelcomeOffer": true,
   "sourceText": "You will qualify for 25,000 bonus points if you use your new credit card account to make any combination of purchase transactions totaling at least $1,000 (excluding any fees) that post to your account within 90 days",
-  "seenOn": "2026-11-10",
+  "seenOn": "2026-11-04",
   "parsed": {
    "kind": "standard",
    "points": 25000.0,
@@ -1971,7 +1975,9 @@
    "notes": [],
    "displayedAsCash": null
   },
-  "needsReview": false
+  "needsReview": false,
+  "stale": true,
+  "staleReason": "Bank of America blocks our automated reads of this card; the offer shown is the last one read or entered by hand."
  },
  {
   "cardId": "boa-premium-rewards",
