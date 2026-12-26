@@ -144,9 +144,14 @@ def _welcome_bonus(parsed, fnc_values, card_id):
     if parsed.get("freeNightAwards"):
         b["freeNights"] = parsed["freeNightAwards"]
         b["otherValue"] = parsed["freeNightAwards"] * fnc_values[FREE_NIGHT_CERTIFICATE[card_id]]
+
+    def nights(t):
+        n = t.get("freeNightAwards")
+        return {"freeNights": n, "otherValue": n * fnc_values[FREE_NIGHT_CERTIFICATE[card_id]]} if n else {}
+
     tiers = [{k: v for k, v in {"points": t["points"], "cashBack": t["cashBack"], "minSpend": t["minSpend"],
                                 "windowMonths": t["windowMonths"], "spendBasis": t.get("spendBasis"),
-                                "merchant": t.get("merchant") or None}.items() if v is not None}
+                                "merchant": t.get("merchant") or None, **nights(t)}.items() if v is not None}
              for t in parsed.get("additionalTiers") or []]
     if tiers:
         b["additionalTiers"] = tiers
@@ -184,6 +189,10 @@ def build_catalog():
             entry["chargeCard"] = True
         if has_offer:
             parsed = offer["parsed"]
+            stages = [parsed] + (parsed.get("additionalTiers") or [])
+            has_nights = any(s.get("freeNightAwards") for s in stages)
+            has_points = has_nights or any(s.get("points") for s in stages)     # any stage can be the one paid in points
+            no_certificate = has_nights and card.id not in FREE_NIGHT_CERTIFICATE
             if card.id in UNVALUED:
                 entry["unrankedReason"] = UNVALUED[card.id]
             elif parsed["kind"] != "standard":
@@ -191,19 +200,22 @@ def build_catalog():
             # Free night awards are always a hotel-program benefit, whether or not points also come with the offer
             # (owner, 2026-09-22): a free-nights-only current offer, e.g. Boundless, is never "cash back" just
             # because it happens to carry no separate points component this offer cycle.
-            elif (parsed.get("points") or parsed.get("freeNightAwards")) and card.id not in CARD_CURRENCY:
+            elif has_points and card.id not in CARD_CURRENCY:
                 # A fresh read found points (or free nights) for a card with no known currency: never guess which
                 # one, and never let one card's gap take the whole build down (docs/TODO.md, 2026-09-22: this exact
                 # case crashed a scheduled run). Add the card to CARD_CURRENCY (a real currency) or UNVALUED (none
                 # exists yet).
                 entry["unrankedReason"] = f"No points currency is mapped for this card yet (CARD_CURRENCY is missing {card.id})."
+            elif no_certificate:
+                # Same idea: a card that starts offering free nights must not crash the build or get a guessed value.
+                entry["unrankedReason"] = f"No free night value is mapped for this card yet (FREE_NIGHT_CERTIFICATE is missing {card.id})."
             else:
-                currency = CARD_CURRENCY[card.id] if (parsed.get("points") or parsed.get("freeNightAwards")) else "cash"
+                currency = CARD_CURRENCY[card.id] if has_points else "cash"
                 entry["currency"] = currency
                 if currency in programs:
                     entry["coBrandedProgram"] = currency
                 entry["bonusTypes"] = _bonus_types(currency, programs, currencies)
-            if parsed["kind"] == "standard":
+            if parsed["kind"] == "standard" and not no_certificate:
                 entry["welcomeBonus"] = _welcome_bonus(parsed, valuations["freeNightCertificates"], card.id)
                 if parsed.get("minSpend") and parsed.get("windowMonths"):
                     entry["typicalMinSpend"] = {"amount": parsed["minSpend"], "months": parsed["windowMonths"]}

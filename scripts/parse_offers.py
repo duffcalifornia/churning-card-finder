@@ -24,6 +24,19 @@ def money(x):
     return "-" if x is None else f"${x:,.0f}"
 
 
+def tier_award(t):
+    parts = [f"{t['points']:,.0f} pts" if t["points"] else "", money(t["cashBack"]) if t["cashBack"] else "",
+             f"{t['freeNightAwards']} free night(s)" if t.get("freeNightAwards") else ""]
+    return " + ".join(p for p in parts if p)
+
+
+def warn_newly_unclear(records, previous):
+    """An Actions warning for each card whose offer raises a question it did not raise in the last build."""
+    for r in records:
+        if r["needsReview"] and "parsed" in r and (previous.get(r["cardId"]) or {}).get("parsed", {}).get("notes") != r["parsed"]["notes"]:
+            print(f"::warning::{r['name']}: check how this offer was read ({'; '.join(r['parsed']['notes'])}): {r['sourceText'][:300]}")
+
+
 def main():
     offers = effective_offers(LAST_KNOWN_OFFERS, LAST_KNOWN_HOTEL_OFFERS, datetime.date.today())
     path = os.path.join(ROOT, "data", "parsed-offers.json")
@@ -36,6 +49,7 @@ def main():
                                   previous=previous)
     with open(path, "w") as f:
         json.dump(records, f, indent=1)
+    warn_newly_unclear(records, previous)
     lines = ["# Parsed welcome offers (review)", "",
              "Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows marked REVIEW need a person to look.", "",
              "| Card | Points | Cash | Free nights | Min spend | Months | Extra tiers | Ceiling | Notes |", "|---|---|---|---|---|---|---|---|---|"]
@@ -43,7 +57,7 @@ def main():
         if not r["hasWelcomeOffer"]:
             continue
         p = r["parsed"]
-        tiers = "; ".join(f"{t['points']:,.0f} pts after {money(t['minSpend'])} in {t['windowMonths']} mo" for t in p["additionalTiers"] if t["points"]) or "-"
+        tiers = "; ".join(f"{tier_award(t)} after {money(t['minSpend'])} in {t['windowMonths'] or '?'} mo" for t in p["additionalTiers"]) or "-"
         pts = "-" if p["points"] is None else f"{p['points']:,.0f}"
         flag = ("REVIEW: " if r["needsReview"] else "") + ("STALE (issuer paused): " if r.get("stale") else "")
         lines.append(f"| {r['name']} | {pts} | {money(p['cashBack'])} | {p['freeNightAwards'] or '-'} | {money(p['minSpend'])} | {p['windowMonths'] or '-'} | {tiers} | {'yes' if p['ceiling'] else '-'} | {flag}{'; '.join(p['notes'])} |")

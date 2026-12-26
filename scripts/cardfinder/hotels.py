@@ -21,7 +21,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
-from .extract import Offer, extract_offer, looks_like_error_page
+from .extract import FOLLOWING_CHARS, Offer, extract_offer, further_stages, looks_like_error_page
 from .models import FetchError
 from .parse import parse_offer
 
@@ -120,8 +120,9 @@ def _offer_in(text):
     """The first complete offer in this stretch of page, or None.
 
     Unlike an issuer's page, a hotel page does not mark where an offer ends (no footnote asterisks), so the text that
-    follows the offer is ongoing benefits ("Enjoy one Free Night Reward", "$50 in statement credits each quarter"),
-    never a second tier. Only the offer sentence is kept, plus its "Offer ends" date, which the choice between sources needs.
+    follows the offer is mostly ongoing benefits ("Enjoy one Free Night Reward", "$50 in statement credits each quarter").
+    Only the offer sentence is kept, plus any sentence straight after it that states a further stage with its own spend
+    requirement, and its "Offer ends" date, which the choice between sources needs.
     """
     found = extract_offer(text)
     if not found or found.method == "headline_bonus":
@@ -129,7 +130,10 @@ def _offer_in(text):
     start = text.find(found.text)
     tail = text[start + len(found.text):start + len(found.text) + _ENDS_WINDOW] if start >= 0 else ""
     ends = _OFFER_ENDS.search(tail)
-    return dataclasses.replace(found, full_text=f"{found.text}. {ends.group(0)}." if ends else found.text)
+    parts = [found.text.rstrip(".")] + further_stages(text[start + len(found.text):start + len(found.text) + FOLLOWING_CHARS] if start >= 0 else "")
+    if ends:
+        parts.append(ends.group(0))
+    return dataclasses.replace(found, full_text=". ".join(parts) + "." if len(parts) > 1 else found.text)
 
 
 _NEXT_DATA = re.compile(r'<script[^>]*\bid="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)

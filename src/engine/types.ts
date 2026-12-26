@@ -199,6 +199,9 @@ export interface BonusTier {
    * already including the first tier's spend) or "merchant" (spend at the named merchant). */
   spendBasis?: "more" | "total" | "merchant";
   merchant?: string;
+  /** Free night certificates this tier adds, and their dollar value (from valuations.json when the catalog was built). */
+  freeNights?: number;
+  otherValue?: number;
 }
 
 export interface WelcomeBonus {

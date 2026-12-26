@@ -46,10 +46,11 @@ def _value(card_id, entry, valuations, card_currency, certificates):
     p = parse_offer(entry.get("full_text") or entry["text"])
     if p.kind != "standard":
         return None
-    parsed = {"points": p.points, "cashBack": p.cash_back, "freeNightAwards": p.free_night_awards}
-    currency = card_currency.get(card_id) if (p.points or p.free_night_awards) else "cash"
+    tiers = [{"points": t.points, "cashBack": t.cash_back, "freeNightAwards": t.free_night_awards} for t in p.additional_tiers]
+    parsed = {"points": p.points, "cashBack": p.cash_back, "freeNightAwards": p.free_night_awards, "additionalTiers": tiers}
+    currency = card_currency.get(card_id) if any(o["points"] or o["freeNightAwards"] for o in [parsed] + tiers) else "cash"
     try:
-        return bonus_value(parsed, currency, valuations, certificate=certificates.get(card_id))
+        return bonus_value(parsed, currency, valuations, certificate=certificates.get(card_id), include_tiers=True)
     except (KeyError, ValueError, TypeError):
         return None
 

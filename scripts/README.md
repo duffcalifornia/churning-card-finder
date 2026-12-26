@@ -11,7 +11,7 @@ website, and it never edits the catalog: you review the report and update the ca
 ```
 python3 scripts/card_offers.py --issuer chase
 python3 scripts/card_offers.py --issuer amex --card platinum --json out.json --delay 3
-python3 -m unittest discover -s scripts/tests -t scripts      # 194 tests, no network
+python3 -m unittest discover -s scripts/tests -t scripts      # no network
 ```
 
 Exit code 0 if every expected card was found, 2 if any could not be. (`refresh_offers.py`, the daily job, is gentler:
