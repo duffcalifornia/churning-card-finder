@@ -1,4 +1,4 @@
-"""Welcome offers read from a partner program's own credit card page (IHG, Hilton, Marriott, and Alaska's Atmos Rewards).
+"""Welcome offers read from a partner's own credit card page (IHG, Hilton, Marriott, Alaska's Atmos Rewards, Norwegian Cruise Line).
 
 The hotel's page and the issuer's own card page describe the same card but can differ: one gets a new offer first,
 or lists a different one. Both are read every day, and cardfinder.choose keeps whichever is better.
@@ -11,6 +11,9 @@ requirement; the first stretch that states a complete offer is the one used.
 Alaska's page is different: its cards are drawn by scripts from a block of data in the page itself (__NEXT_DATA__), which
 our ordinary plain request gets in full. It is how the two Atmos personal cards are read while Bank of America refuses us.
 
+Norwegian's page is about its one card, so there are no headings to go by: its title must name the card, and the offer is
+the one complete offer stated in any of its lines.
+
 Nothing here raises: a hotel page that cannot be read leaves the card with the issuer's offer, which is exactly what the
 site showed before this existed.
 """
@@ -19,6 +22,7 @@ import html as html_lib
 import json
 import re
 from dataclasses import dataclass, field
+from html.parser import HTMLParser
 from typing import Dict, List, Optional
 
 from .extract import FOLLOWING_CHARS, Offer, extract_offer, further_stages, looks_like_error_page
@@ -36,6 +40,11 @@ class HotelSite:
     url: str
     cards: Dict[str, List[str]]     # card id -> the heading(s) the page uses for it (for page data: its tag there)
     page_data: bool = False         # offers are read from the page's __NEXT_DATA__, with a plain request and no browser
+    single_card: bool = False       # a page about one card, which a plain request gets in full; its title must contain the heading
+
+    @property
+    def plain(self):
+        return self.page_data or self.single_card
 
 
 @dataclass
@@ -82,6 +91,10 @@ HOTEL_SITES = [
         "boa-alaska": ["ascent"],
         "boa-atmos-summit": ["summit"],
     }, page_data=True),
+    # Issued by Bank of America too. Norwegian says its own offer must be applied for from its page and can differ elsewhere.
+    HotelSite("norwegian", "https://www.ncl.com/world-points", {
+        "boa-norwegian-cruise": ["Norwegian Cruise Line World Mastercard Credit Card"],
+    }, single_card=True),
 ]
 
 _BLOCK_TAG = re.compile(
@@ -96,6 +109,60 @@ def block_lines(raw_html):
     raw_html = re.sub(r"<[^>]+>", " ", raw_html)
     lines = (re.sub(r"\s+", " ", html_lib.unescape(line)).strip() for line in raw_html.split("\n"))
     return [line for line in lines if line]
+
+
+class _VisibleText(HTMLParser):
+    """Text outside scripts and styles, a line per block element. Unlike the regular expressions above it is not confused by
+    markup kept inside an attribute (Norwegian's page repeats its text, tags and all, in data attributes)."""
+    HIDDEN = {"script", "style", "noscript", "template"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.out, self.hidden, self.title, self._in_title = [], 0, "", False
+
+    def _edge(self, tag):
+        self.out.append("\n" if _BLOCK_TAG.fullmatch(f"<{tag}>") else " ")
+
+    def handle_starttag(self, tag, attrs):
+        self.hidden += tag in self.HIDDEN
+        self._in_title = self._in_title or (tag == "title" and not self.title)
+        self._edge(tag)
+
+    def handle_endtag(self, tag):
+        self.hidden -= tag in self.HIDDEN and self.hidden > 0
+        self._in_title = self._in_title and tag != "title"
+        self._edge(tag)
+
+    def handle_data(self, data):
+        if self._in_title:
+            self.title += data
+        elif not self.hidden:
+            self.out.append(data)
+
+
+def visible_lines(raw_html):
+    """(title, [line, ...]) of a page as a reader sees it."""
+    parser = _VisibleText()
+    parser.feed(raw_html)
+    parser.close()
+    lines = (_clean(line) for line in "".join(parser.out).split("\n"))
+    return _clean(parser.title), [line for line in lines if line]
+
+
+def complete_offer(p):
+    """An amount, with a spend requirement and a time limit: enough to publish."""
+    return bool(p.kind == "standard" and (p.points or p.cash_back or p.free_night_awards) and p.min_spend and p.window_months)
+
+
+def offer_in_lines(lines):
+    """The one complete offer stated in any line, or None if there is none, or two that differ: never guess."""
+    offers = {}
+    for line in lines:
+        found = _offer_in(line)
+        p = parse_offer(found.full_text or found.text) if found else None
+        if p and complete_offer(p):
+            offers.setdefault((p.points, p.cash_back, p.free_night_awards, p.min_spend, p.window_months, repr(p.additional_tiers)), found)
+    return next(iter(offers.values())) if len(offers) == 1 else None
 
 
 def _norm(text):
@@ -190,6 +257,13 @@ def read_site(site, fetcher):
             return SiteResult(site.name, site.url, "no_cards_recognised", "the page's data has no card lineup we recognise")
         return SiteResult(site.name, site.url, "ok", reads=[
             HotelRead(cid, "found" if offers.get(cid) else "not_found", site.name, page.url, offers.get(cid)) for cid in site.cards])
+    if site.single_card:
+        title, lines = visible_lines(page.html)
+        [(cid, headings)] = site.cards.items()
+        if not any(_norm(h) in _norm(title) for h in headings):
+            return SiteResult(site.name, site.url, "no_cards_recognised", f"the page's title is not the card's: {title[:80]!r}")
+        offer = offer_in_lines(lines)
+        return SiteResult(site.name, site.url, "ok", reads=[HotelRead(cid, "found" if offer else "not_found", site.name, page.url, offer)])
     if looks_like_error_page(" ".join(lines)):
         return SiteResult(site.name, site.url, "error_page", "the site served an error or block page")
     segments = _segments(lines, site.cards)

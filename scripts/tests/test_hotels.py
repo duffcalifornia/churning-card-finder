@@ -107,6 +107,32 @@ class PageData(unittest.TestCase):
         self.assertEqual(read_site(self.SITE, Fetcher("<p>hi</p>")).status, "no_cards_recognised")
 
 
+class SingleCard(unittest.TestCase):
+    """Norwegian's page: one card, and its text repeated with its tags inside attributes."""
+
+    SITE = HotelSite("line", "https://line.example/card", {"boa-x": ["Example Line World Mastercard"]}, single_card=True)
+    TEXT = "Get 30,000 BONUS POINTS after making at least $1,500 in purchases in the first 90 days of account opening"
+
+    def read(self, body, title="Example Line® World Mastercard® Credit Card | EL"):
+        result = read_site(self.SITE, Fetcher(f"<html><title>{title}</title><body>{body}</body></html>"))
+        return result.status, [r.offer and r.offer.text for r in result.reads]
+
+    def item(self, text):
+        return f'<div data-cmp="&lt;li><b>Get 99,000 BONUS POINTS</b> after making at least $9 in purchases in the first 90 days"><ul><li><b>{text}</b></li><li>No Annual Fee<sup>†</sup></li></ul></div>'
+
+    def test_the_offer_is_read_without_the_benefits_or_the_hidden_copy(self):
+        self.assertEqual(self.read("<h1>LIMITED-TIME ONLINE OFFER! Get a 30,000 Bonus Points offer = $300 Onboard Credit</h1>" + self.item(self.TEXT)
+                                   + "<table><tr><td>$100 USD Onboard Credit</td><td>10,000</td></tr></table>"), ("ok", [self.TEXT]))
+
+    def test_the_same_offer_twice_is_one_offer_but_two_different_ones_are_not_a_read(self):
+        self.assertEqual(self.read(self.item(self.TEXT) * 2), ("ok", [self.TEXT]))
+        self.assertEqual(self.read(self.item(self.TEXT) + self.item(self.TEXT.replace("30,000", "20,000"))), ("ok", [None]))
+
+    def test_an_incomplete_offer_or_another_page_is_not_a_read(self):
+        self.assertEqual(self.read("<li>Get 30,000 bonus points</li>"), ("ok", [None]))
+        self.assertEqual(self.read(self.item(self.TEXT), title="Access Denied"), ("no_cards_recognised", []))
+
+
 class ReadSites(unittest.TestCase):
     def test_only_sites_listing_a_wanted_card_are_read(self):
         other = HotelSite("other", "https://other.example", {"chase-z": ["Z"]})

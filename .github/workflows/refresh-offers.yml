@@ -176,7 +176,7 @@ jobs:
             echo ""
             cat summary-alert.md
             echo ""
-            echo "The summary can be out of date itself, so check the page. If the offer did change, enter it in scripts/cardfinder/manual_offers.json (see scripts/README.md). This is not raised again unless an amount changes."
+            echo "The summary can be out of date itself, so check the page. If the offer did change, save the page and run scripts/read_saved_pages.py (see scripts/README.md). This is not raised again unless an amount changes."
           } > summary-comment.md
           gh issue comment 1 --repo ${{ github.repository }} --body-file summary-comment.md
 
