@@ -28,6 +28,7 @@ class IssuerConfig:
     render: bool = False                  # offers only appear after the page's scripts run
     paused: str = ""                      # non-empty = do not request this issuer's pages; the text says why
     still_read: tuple = ()                # card ids still requested although the issuer is paused (their pages answer normally)
+    check_summaries: bool = False         # while paused, compare its pages' search-engine summaries with our offers (summaries.py)
     fee_near_name: bool = False           # only accept a fee stated right after this card's own name (pages that list other cards' fees)
 
 

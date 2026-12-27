@@ -24,7 +24,9 @@ BoA blocks the headless browser, and its personal card pages are empty templates
 - its business cards (the `still_read` list in `cardfinder/registry.py`) are read from business.bankofamerica.com with plain
   requests, which that site answers with the full offer;
 - the two Atmos personal cards, Ascent and Summit, are read from Alaska's own card page (`cardfinder/hotels.py`);
-- nothing else is requested, and those cards are marked stale.
+- the other personal cards are marked stale and their offers are not read. Their pages do answer plain requests with the
+  one-line summary meant for search engines, and some name the bonus amount. The daily run compares it with the offer we show
+  and comments on issue 1, once for each disagreement, so you know to look (`cardfinder/summaries.py`). It never changes an offer.
 
 For any of those other BoA cards, put a change in `cardfinder/manual_offers.json`, keyed by card id:
 

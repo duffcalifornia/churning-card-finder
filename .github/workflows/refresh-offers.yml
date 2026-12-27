@@ -51,7 +51,7 @@ name: Refresh card offers
 #   - several of one issuer's cards vanished at once, half the issuers failed in one run, or our own code crashed;
 #   - the test suite fails against the rebuilt data, which also blocks the commit: a broken build should never ship.
 # The rules are in scripts/cardfinder/health.py; how long each card has been unread is in unread_cards.json beside it.
-# Nothing is posted on a clean run, on purpose. Cards that did read are committed either way, as long as the tests pass.
+# Nothing is posted on a clean run, on purpose, except when a paused card's page summary newly disagrees with our offer. Cards that did read are committed either way, as long as the tests pass.
 
 on:
   schedule:
@@ -114,7 +114,7 @@ jobs:
           args="--delay ${{ github.event.inputs.delay || '3' }} --issuer ${{ github.event.inputs.issuer || 'all' }}"
           if [ "${{ github.event.inputs.include_paused }}" = "true" ]; then args="$args --include-paused"; fi
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then args="$args --dry-run"; fi
-          python3 scripts/refresh_offers.py --missing-file missing-cards.json --new-cards-file new-cards.json --attention-file attention.md $args 2>&1 | tee refresh.log
+          python3 scripts/refresh_offers.py --missing-file missing-cards.json --new-cards-file new-cards.json --attention-file attention.md --summary-file summary-alert.md $args 2>&1 | tee refresh.log
           echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
           {
             grep '^Summary:' refresh.log | tail -1
@@ -133,7 +133,7 @@ jobs:
         # Exit codes 0 and 2 both mean the data was written completely; anything else means the script died partway.
         if: github.event.inputs.dry_run != 'true' && steps.verify.outputs.test_exit_code == '0' && (steps.refresh.outputs.exit_code == '0' || steps.refresh.outputs.exit_code == '2')
         run: |
-          files="data/cards.json data/parsed-offers.json docs/parsed-offers-review.md scripts/cardfinder/last_known_offers.json scripts/cardfinder/last_known_fees.json scripts/cardfinder/last_known_fee_waived.json scripts/cardfinder/last_known_hotel_offers.json scripts/cardfinder/candidate_rejects.json scripts/cardfinder/recent_offer_values.json scripts/cardfinder/unread_cards.json CHANGELOG.md"
+          files="data/cards.json data/parsed-offers.json docs/parsed-offers-review.md scripts/cardfinder/last_known_offers.json scripts/cardfinder/last_known_fees.json scripts/cardfinder/last_known_fee_waived.json scripts/cardfinder/last_known_hotel_offers.json scripts/cardfinder/candidate_rejects.json scripts/cardfinder/recent_offer_values.json scripts/cardfinder/unread_cards.json scripts/cardfinder/summary_alerts.json CHANGELOG.md"
           if ! git diff --quiet -- $files; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -163,6 +163,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/report_new_cards.py new-cards.json
+
+      - name: Ask the owner to look at paused cards whose page summary disagrees with our offer
+        # Posted once for each disagreement (scripts/cardfinder/summaries.py), and never a reason to fail the job.
+        if: github.event.inputs.dry_run != 'true' && steps.verify.outputs.test_exit_code == '0' && (steps.refresh.outputs.exit_code == '0' || steps.refresh.outputs.exit_code == '2')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -s summary-alert.md ] || exit 0
+          {
+            echo "These cards cannot be read automatically, and may have a new offer:"
+            echo ""
+            cat summary-alert.md
+            echo ""
+            echo "The summary can be out of date itself, so check the page. If the offer did change, enter it in scripts/cardfinder/manual_offers.json (see scripts/README.md). This is not raised again unless an amount changes."
+          } > summary-comment.md
+          gh issue comment 1 --repo ${{ github.repository }} --body-file summary-comment.md
 
       - name: Post the reason to issue #1, only if the run did not pass
         # After the commit, and even if an earlier step failed: a comment that cannot be posted must not hold back good data.
