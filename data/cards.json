@@ -700,11 +700,7 @@
    "cashback"
   ],
   "welcomeBonus": {
-   "cashBack": 500.0
-  },
-  "typicalMinSpend": {
-   "amount": 1000.0,
-   "months": 3
+   "cashBack": 300.0
   },
   "bonusRules": {
    "cooldownMonths": 24,
@@ -1883,8 +1879,8 @@
    "cashBack": 200.0
   },
   "typicalMinSpend": {
-   "amount": 750.0,
-   "months": 3
+   "amount": 1500.0,
+   "months": 6
   },
   "bonusRules": {
    "cooldownMonths": 48,
@@ -3463,10 +3459,10 @@
   "reportsToPersonal": true,
   "unrankedReason": "Norwegian Cruise Line points have no Frequent Miler value.",
   "welcomeBonus": {
-   "points": 20000.0
+   "points": 30000.0
   },
   "typicalMinSpend": {
-   "amount": 1000.0,
+   "amount": 1500.0,
    "months": 3
   },
   "bonusRules": {
@@ -3474,7 +3470,7 @@
    "cooldownBasis": "held"
   },
   "sourceUrl": "https://www.bankofamerica.com/credit-cards/products/norwegian-cruise-lines-credit-card/",
-  "verifiedOn": "2026-11-04"
+  "verifiedOn": "2026-12-27"
  },
  {
   "id": "boa-komen",

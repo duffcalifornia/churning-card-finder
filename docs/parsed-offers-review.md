@@ -28,7 +28,7 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | Iberia Visa Signature Card | 75,000 | - | - | $5,000 | 3 | - | - |  |
 | Disney Visa Card | - | $150 | - | $500 | 3 | - | - |  |
 | Disney Premier Visa Card | - | $300 | - | $500 | 3 | - | - |  |
-| Disney Inspire Visa Card | - | $500 | - | $1,000 | 3 | - | - |  |
+| Disney Inspire Visa Card | - | $300 | - | - | - | - | - | awarded on approval or first use, no spend requirement |
 | Prime Visa Credit Card | - | $200 | - | - | - | - | - | awarded on approval or first use, no spend requirement |
 | Amazon Visa Credit Card | - | $60 | - | - | - | - | - | awarded on approval or first use, no spend requirement |
 | Instacart Mastercard | - | $50 | - | - | - | - | - | awarded on approval or first use, no spend requirement |
@@ -68,7 +68,7 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | Citi Strata Premier Card | 60,000 | - | - | $4,000 | 3 | - | - |  |
 | Citi Strata Elite Card | 75,000 | - | - | $6,000 | 3 | - | - |  |
 | Citi Strata Card | 20,000 | - | - | $1,000 | 3 | - | - |  |
-| Citi Double Cash Card | - | $200 | - | $750 | 3 | - | - |  |
+| Citi Double Cash Card | - | $200 | - | $1,500 | 6 | - | - |  |
 | Citi AAdvantage Platinum Select World Elite Mastercard | 80,000 | - | - | $3,500 | 4 | - | - |  |
 | Citi AAdvantage Executive World Elite Mastercard | 80,000 | - | - | $8,000 | 3 | - | - |  |
 | Citi AAdvantage Globe Mastercard | 60,000 | - | - | $4,000 | 3 | - | - |  |
@@ -127,7 +127,7 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | Atmos Rewards Summit Visa Infinite Credit Card | 80,000 | - | - | $4,000 | 3 | - | - | also includes a companion fare, certificate or award (not valued) |
 | Air France KLM Visa Signature Credit Card | 50,000 | - | - | $2,000 | 3 | - | - |  |
 | Allways Rewards Visa Card | 30,000 | - | - | $1,500 | 3 | - | - |  |
-| Norwegian Cruise Line World Mastercard | 20,000 | - | - | $1,000 | 3 | - | - | STALE (issuer paused):  |
+| Norwegian Cruise Line World Mastercard | 30,000 | - | - | $1,500 | 3 | - | - |  |
 | Susan G. Komen Customized Cash Rewards Credit Card | - | $200 | - | $1,000 | 3 | - | - | STALE (issuer paused):  |
 | Customized Cash Rewards Credit Card for Students | - | $200 | - | $1,000 | 3 | - | - | STALE (issuer paused):  |
 | Unlimited Cash Rewards Credit Card for Students | - | $250 | - | $1,000 | 3 | - | - | STALE (issuer paused):  |

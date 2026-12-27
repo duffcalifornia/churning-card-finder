@@ -2,6 +2,7 @@ What changed about how this site chooses and ranks cards, and the major site mil
 
 ## 2026-12-27
 - Updated the bonus offer for the following card(s): Disney Inspire Visa Card and Venture X Business.
+- Updated the bonus offer for the following card(s): Norwegian Cruise Line World Mastercard.
 
 ## 2026-12-26
 - Updated the bonus offer for the following card(s): Disney Visa Card and Venture X Business.

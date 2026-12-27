@@ -174,7 +174,8 @@
   "[\"standard\", null, 200.0, 0, 1000.0, 3, [], false, null]": "2026-12-27"
  },
  "boa-norwegian-cruise": {
-  "[\"standard\", 20000.0, null, 0, 1000.0, 3, [], false, null]": "2026-12-27"
+  "[\"standard\", 20000.0, null, 0, 1000.0, 3, [], false, null]": "2026-12-27",
+  "[\"standard\", 30000.0, null, 0, 1500.0, 3, [], false, null]": "2026-12-27"
  },
  "boa-premium-rewards": {
   "[\"standard\", 60000.0, null, 0, 4000.0, 3, [], false, null]": "2026-12-27"

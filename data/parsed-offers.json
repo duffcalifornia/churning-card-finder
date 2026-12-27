@@ -85,7 +85,7 @@
   "issuer": "chase",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "Earn 100,000 points after you spend $6,000 in purchases in the first 3 months from account opening",
+  "sourceText": "Earn 100,000 points after you spend $6,000 on purchases in the first 3 months from account opening",
   "seenOn": "2026-12-27",
   "parsed": {
    "kind": "standard",
@@ -536,7 +536,7 @@
   "issuer": "chase",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "Get a $200 Disney Gift Card eGift to use today upon approval + earn a $100 statement credit after you spend $500 on purchases in the first 3 months from account opening",
+  "sourceText": "Get a $200 Disney Gift Card eGift to use today upon approval",
   "seenOn": "2026-12-27",
   "parsed": {
    "kind": "standard",
@@ -563,13 +563,15 @@
   "parsed": {
    "kind": "standard",
    "points": null,
-   "cashBack": 500.0,
+   "cashBack": 300.0,
    "freeNightAwards": 0,
-   "minSpend": 1000.0,
-   "windowMonths": 3,
+   "minSpend": null,
+   "windowMonths": null,
    "additionalTiers": [],
    "ceiling": false,
-   "notes": [],
+   "notes": [
+    "awarded on approval or first use, no spend requirement"
+   ],
    "displayedAsCash": null
   },
   "needsReview": false
@@ -676,7 +678,7 @@
   "issuer": "chase",
   "cardKind": "business",
   "hasWelcomeOffer": true,
-  "sourceText": "Earn 150,000 strike through 200,000 points after you spend $30,000 on purchases in your first 6 months from account opening",
+  "sourceText": "Earn 150,000 200,000 points after you spend $30,000 on purchases in your first 6 months from account opening",
   "seenOn": "2026-12-27",
   "parsed": {
    "kind": "standard",
@@ -1481,15 +1483,15 @@
   "issuer": "citi",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "Earn $200 cash back bonus after $750 in purchases in the first 3 months of account opening",
+  "sourceText": "Earn $200 cash back bonus after $1,500 in purchases in the first 6 months of account opening",
   "seenOn": "2026-12-27",
   "parsed": {
    "kind": "standard",
    "points": null,
    "cashBack": 200.0,
    "freeNightAwards": 0,
-   "minSpend": 750.0,
-   "windowMonths": 3,
+   "minSpend": 1500.0,
+   "windowMonths": 6,
    "additionalTiers": [],
    "ceiling": false,
    "notes": [],
@@ -1767,7 +1769,7 @@
   "issuer": "capone",
   "cardKind": "business",
   "hasWelcomeOffer": true,
-  "sourceText": "earn 150K bonus miles when you spend $40K and receive an additional 150K miles and a $1K travel credit when you reach $120K in spend",
+  "sourceText": "Earn 150K bonus miles when you spend $40K, plus another 150K miles when you spend $120K",
   "seenOn": "2026-12-27",
   "parsed": {
    "kind": "standard",
@@ -1844,7 +1846,7 @@
   "issuer": "wellsfargo",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "Earn 60,000 bonus points when you spend $4,000 in purchases in the first 3 months 1 \u2013 that\u2019s $600 toward your next trip $95 Annual Fee Important credit terms Apply now Offers may differ from time to time and depend on the marketing channel",
+  "sourceText": "Earn 60,000 bonus points when you spend $4,000 in purchases in the first 3 months 1 - that\u2019s $600 toward your next trip $95 Annual Fee Important Credit Terms Apply now Offers may differ from time to time and depend on the marketing channel",
   "seenOn": "2026-12-27",
   "parsed": {
    "kind": "standard",
@@ -2926,23 +2928,23 @@
   "issuer": "boa",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "Get 20,000 bonus points after you make $1,000 or more in purchases in the first 90 days of account opening \u2013 which can be redeemed for $200 off your next Norwegian cruise Achieve more with BofA Rewards\u2122 Enrich your experience as a Bank of America customer wi",
-  "seenOn": "2026-11-04",
+  "sourceText": "Get 30,000 BONUS POINTS after making at least $1,500 in purchases in the first 90 days of account opening",
+  "seenOn": "2026-12-27",
   "parsed": {
    "kind": "standard",
-   "points": 20000.0,
+   "points": 30000.0,
    "cashBack": null,
    "freeNightAwards": 0,
-   "minSpend": 1000.0,
+   "minSpend": 1500.0,
    "windowMonths": 3,
    "additionalTiers": [],
    "ceiling": false,
    "notes": [],
    "displayedAsCash": null
   },
-  "needsReview": false,
-  "stale": true,
-  "staleReason": "Bank of America blocks our automated reads of this card; the offer shown is the last one read or entered by hand."
+  "offerSource": "hotel",
+  "offerSourceUrl": "https://www.ncl.com/world-points",
+  "needsReview": false
  },
  {
   "cardId": "boa-komen",
