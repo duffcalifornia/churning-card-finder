@@ -1,5 +1,8 @@
 What changed about how this site chooses and ranks cards, and the major site milestones. Newest first.
 
+## 2026-12-27
+- Updated the bonus offer for the following card(s): Disney Inspire Visa Card and Venture X Business.
+
 ## 2026-12-26
 - Updated the bonus offer for the following card(s): Disney Visa Card and Venture X Business.
 

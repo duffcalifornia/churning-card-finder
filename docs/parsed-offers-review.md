@@ -28,7 +28,7 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | Iberia Visa Signature Card | 75,000 | - | - | $5,000 | 3 | - | - |  |
 | Disney Visa Card | - | $150 | - | $500 | 3 | - | - |  |
 | Disney Premier Visa Card | - | $300 | - | $500 | 3 | - | - |  |
-| Disney Inspire Visa Card | - | $300 | - | - | - | - | - | awarded on approval or first use, no spend requirement |
+| Disney Inspire Visa Card | - | $500 | - | $1,000 | 3 | - | - |  |
 | Prime Visa Credit Card | - | $200 | - | - | - | - | - | awarded on approval or first use, no spend requirement |
 | Amazon Visa Credit Card | - | $60 | - | - | - | - | - | awarded on approval or first use, no spend requirement |
 | Instacart Mastercard | - | $50 | - | - | - | - | - | awarded on approval or first use, no spend requirement |
@@ -43,7 +43,7 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | Southwest Rapid Rewards Premier Business Credit Card | 60,000 | - | - | $3,000 | 3 | - | - |  |
 | American Express Gold Card | 100,000 | - | - | $8,000 | 6 | - | yes |  |
 | Platinum Card | 175,000 | - | - | $12,000 | 6 | - | yes |  |
-| Blue Cash Everyday Card | - | $200 | - | $2,000 | 6 | - | yes |  |
+| Blue Cash Everyday Card | - | $200 | - | $2,000 | 6 | - | - |  |
 | Blue Cash Preferred Card | - | $300 | - | $3,000 | 6 | - | - |  |
 | Delta SkyMiles Blue American Express Card | 10,000 | - | - | $1,000 | 6 | - | - |  |
 | Delta SkyMiles Gold American Express Card | 80,000 | - | - | $2,000 | 6 | - | yes |  |
@@ -68,7 +68,7 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | Citi Strata Premier Card | 60,000 | - | - | $4,000 | 3 | - | - |  |
 | Citi Strata Elite Card | 75,000 | - | - | $6,000 | 3 | - | - |  |
 | Citi Strata Card | 20,000 | - | - | $1,000 | 3 | - | - |  |
-| Citi Double Cash Card | - | $200 | - | $500 | 3 | - | - |  |
+| Citi Double Cash Card | - | $200 | - | $1,500 | 6 | - | - |  |
 | Citi AAdvantage Platinum Select World Elite Mastercard | 80,000 | - | - | $3,500 | 4 | - | - |  |
 | Citi AAdvantage Executive World Elite Mastercard | 80,000 | - | - | $8,000 | 3 | - | - |  |
 | Citi AAdvantage Globe Mastercard | 60,000 | - | - | $4,000 | 3 | - | - |  |
@@ -81,7 +81,7 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | Savor Rewards | - | $200 | - | $500 | 3 | - | - |  |
 | Spark Cash Plus | - | $2,000 | - | $30,000 | 3 | - | - |  |
 | Spark Cash Select | - | $1,000 | - | $10,000 | 3 | - | - |  |
-| Venture X Business | 150,000 | - | - | $40,000 | 4 | 150,000 pts after $120,000 in 4 mo | - |  |
+| Venture X Business | 150,000 | - | - | $40,000 | 4 | 150,000 pts + $1,000 after $120,000 in 4 mo | - |  |
 | Wells Fargo Active Cash Card | - | $100 | - | $500 | 3 | - | - |  |
 | Wells Fargo Autograph Visa Card | 20,000 | - | - | $1,000 | 3 | - | - |  |
 | Wells Fargo Autograph Journey Visa Card | 60,000 | - | - | $4,000 | 3 | - | - |  |
