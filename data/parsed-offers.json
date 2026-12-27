@@ -1944,7 +1944,7 @@
   "cardKind": "personal",
   "hasWelcomeOffer": true,
   "sourceText": "$250 cash rewards bonus after making at least $1,000 in purchases in the first 90 days of your account opening No annual fee \u2020 Enjoy no annual fee while earning unlimited c",
-  "seenOn": "2026-11-04",
+  "seenOn": "2026-12-27",
   "parsed": {
    "kind": "standard",
    "points": null,
@@ -1957,9 +1957,7 @@
    "notes": [],
    "displayedAsCash": null
   },
-  "needsReview": false,
-  "stale": true,
-  "staleReason": "Bank of America blocks our automated reads of this card; the offer shown is the last one read or entered by hand."
+  "needsReview": false
  },
  {
   "cardId": "boa-travel-rewards",
@@ -2869,7 +2867,7 @@
   "cardKind": "personal",
   "hasWelcomeOffer": true,
   "sourceText": "50,000 Bonus Miles + 100 Experience Points (XP) after you make $2,000 or more in purchases within the first 90 days of your account opening Low $89 annual fee \u2020 and no foreign transaction fees \u2020 Review rates and fees \u2020 See if you prequalify Apply Now for Air France-KLM credit card",
-  "seenOn": "2026-11-04",
+  "seenOn": "2026-12-27",
   "parsed": {
    "kind": "standard",
    "points": 50000.0,
@@ -2882,9 +2880,7 @@
    "notes": [],
    "displayedAsCash": null
   },
-  "needsReview": false,
-  "stale": true,
-  "staleReason": "Bank of America blocks our automated reads of this card; the offer shown is the last one read or entered by hand."
+  "needsReview": false
  },
  {
   "cardId": "boa-allways-rewards",
@@ -2893,7 +2889,7 @@
   "cardKind": "personal",
   "hasWelcomeOffer": true,
   "sourceText": "Earn 30,000 Bonus Points \u2013 equal to $300 off a future Allegiant trip when you redeem points, after you make $1,500 or more in purchases within the first 90 days of account opening Easy to earn, easy to redeem No blackout dates, no destination restrictions, and no minimum points redemption Priority Boarding Complimentary prior",
-  "seenOn": "2026-11-04",
+  "seenOn": "2026-12-27",
   "parsed": {
    "kind": "standard",
    "points": 30000.0,
@@ -2906,9 +2902,7 @@
    "notes": [],
    "displayedAsCash": null
   },
-  "needsReview": false,
-  "stale": true,
-  "staleReason": "Bank of America blocks our automated reads of this card; the offer shown is the last one read or entered by hand."
+  "needsReview": false
  },
  {
   "cardId": "boa-royal-one",
@@ -3037,7 +3031,7 @@
   "cardKind": "personal",
   "hasWelcomeOffer": true,
   "sourceText": "You will qualify for 25,000 bonus points if you use your new credit card account to make any combination of purchase transactions totaling at least $1,000 (excluding any fees) that post to your account within 90 days",
-  "seenOn": "2026-11-04",
+  "seenOn": "2026-12-27",
   "parsed": {
    "kind": "standard",
    "points": 25000.0,
@@ -3050,9 +3044,7 @@
    "notes": [],
    "displayedAsCash": null
   },
-  "needsReview": false,
-  "stale": true,
-  "staleReason": "Bank of America blocks our automated reads of this card; the offer shown is the last one read or entered by hand."
+  "needsReview": false
  },
  {
   "cardId": "boa-student-bankamericard",
