@@ -311,8 +311,8 @@
  },
  "capone-venture-x-business": {
   "seen": "2026-12-27",
-  "text": "Earn 150K bonus miles when you spend $40K, plus another 150K miles when you spend $120K",
-  "full_text": "Spend $40,000 in the first four months and earn 150,000 miles. Spend $120,000 in the first four months and earn an additional 150,000 bonus miles as well as a $1,000 Capital One Business Travel credit to use toward purchases made through Capital One Business Travel"
+  "text": "earn 150K bonus miles when you spend $40K and receive an additional 150K miles and a $1K travel credit when you reach $120K in spend",
+  "full_text": "In your first 4 months: earn 150K bonus miles when you spend $40K and receive an additional 150K miles and a $1K travel credit when you reach $120K in spend. Plus, enjoy a $300 annual travel credit."
  },
  "capone-ventureone": {
   "seen": "2026-12-27",
@@ -331,8 +331,8 @@
  },
  "chase-amazon-prime": {
   "seen": "2026-12-27",
-  "text": "get a $150 Strike through $200 Amazon Gift Card instantly loaded into your Amazon account's Gift Card Balance on approval of your credit card application",
-  "full_text": "get a $150 Strike through $200 Amazon Gift Card instantly loaded into your Amazon account's Gift Card Balance on approval of your credit card application."
+  "text": "get a $150 $200 Amazon Gift Card instantly loaded into your Amazon account's Gift Card Balance on approval of your credit card application",
+  "full_text": "get a $150 $200 Amazon Gift Card instantly loaded into your Amazon account's Gift Card Balance on approval of your credit card application."
  },
  "chase-amazon-visa": {
   "seen": "2026-12-27",
@@ -431,16 +431,16 @@
  "chase-sapphire-preferred": {
   "seen": "2026-12-27",
   "text": "Earn 75,000 points after you spend $5,000 on purchases in the first 3 months from account opening",
-  "full_text": "Earn 75,000 points after you spend $5,000 on purchases in the first 3 months from account opening. + Check for pre-approval Opens in a new window $95 annual fee \u2020 Opens pricing and terms in new window 19.49 Min. of (7.00+12.49) and 29.99 %\u2013 27.74 Min. of (7.00+20.74) and 29.99 % variable APR. \u2020 Opens pricing and terms in new window"
+  "full_text": "Earn 75,000 points after you spend $5,000 on purchases in the first 3 months from account opening."
  },
  "chase-sapphire-reserve": {
   "seen": "2026-12-27",
-  "text": "Earn 100,000 points after you spend $6,000 on purchases in the first 3 months from account opening"
+  "text": "Earn 100,000 points after you spend $6,000 in purchases in the first 3 months from account opening"
  },
  "chase-sapphire-reserve-business": {
   "seen": "2026-12-27",
-  "text": "Earn 150,000 200,000 points after you spend $30,000 on purchases in your first 6 months from account opening",
-  "full_text": "Earn 150,000 200,000 points after you spend $30,000 on purchases in your first 6 months from account opening."
+  "text": "Earn 150,000 strike through 200,000 points after you spend $30,000 on purchases in your first 6 months from account opening",
+  "full_text": "Earn 150,000 strike through 200,000 points after you spend $30,000 on purchases in your first 6 months from account opening."
  },
  "chase-southwest-performance-business": {
   "seen": "2026-12-27",
@@ -464,7 +464,8 @@
  },
  "chase-southwest-priority": {
   "seen": "2026-12-27",
-  "text": "Earn 60,000 bonus points after you spend $2,000 on purchases in the first 3 months from account opening"
+  "text": "Earn 60,000 bonus points after you spend $2,000 on purchases in the first 3 months from account opening",
+  "full_text": "Earn 60,000 bonus points after you spend $2,000 on purchases in the first 3 months from account opening."
  },
  "chase-united-business": {
   "seen": "2026-12-27",
@@ -499,7 +500,7 @@
  "chase-world-of-hyatt": {
   "seen": "2026-12-27",
   "text": "Earn up to 60,000 Bonus Points 30,000 Bonus Points after you spend $3,000 on purchases in your first 3 months of account opening",
-  "full_text": "Earn up to 60,000 Bonus Points 30,000 Bonus Points after you spend $3,000 on purchases in your first 3 months of account opening and up to 30,000 more Bonus Points by earning 2 Bonus Points total per $1 spent in the first 6 months from account opening on purchases that normally earn 1 Bonus Point, on up to $15,000 spent"
+  "full_text": "Earn up to 60,000 Bonus Points 30,000 Bonus Points after you spend $3,000 on purchases in your first 3 months of account opening and up to 30,000 more Bonus Points by earning 2 Bonus Points total per $1 spent in the first 6 months from account opening on purchases that normally earn 1 Bonus Point, on up to $15,000 spent."
  },
  "chase-world-of-hyatt-business": {
   "seen": "2026-12-27",
@@ -530,8 +531,8 @@
  },
  "citi-double-cash": {
   "seen": "2026-12-27",
-  "text": "Earn $200 cash back bonus after $1,500 in purchases in the first 6 months of account opening",
-  "full_text": "Earn $200 cash back bonus after $1,500 in purchases in the first 6 months of account opening No Annual Fee"
+  "text": "Earn $200 cash back bonus after $750 in purchases in the first 3 months of account opening",
+  "full_text": "Earn $200 cash back bonus after $750 in purchases in the first 3 months of account opening No Annual Fee"
  },
  "citi-strata": {
   "seen": "2026-12-27",
@@ -617,8 +618,8 @@
  },
  "wellsfargo-autograph-journey": {
   "seen": "2026-12-27",
-  "text": "Earn 60,000 bonus points when you spend $4,000 in purchases in the first 3 months 1 - that\u2019s $600 toward your next trip $95 Annual Fee Important Credit Terms Apply now Offers may differ from time to time and depend on the marketing channel",
-  "full_text": "Earn 60,000 bonus points when you spend $4,000 in purchases in the first 3 months 1 - that\u2019s $600 toward your next trip $95 Annual Fee Important Credit Terms Apply now Offers may differ from time to time and depend on the marketing channel. You must select Apply now to take advantage of the offer(s). Earn unlimited points that go the extra mile 5X points with hotels"
+  "text": "Earn 60,000 bonus points when you spend $4,000 in purchases in the first 3 months 1 \u2013 that\u2019s $600 toward your next trip $95 Annual Fee Important credit terms Apply now Offers may differ from time to time and depend on the marketing channel",
+  "full_text": "Earn 60,000 bonus points when you spend $4,000 in purchases in the first 3 months 1 \u2013 that\u2019s $600 toward your next trip $95 Annual Fee Important credit terms Apply now Offers may differ from time to time and depend on the marketing channel. You must select Apply now to take advantage of the offer(s). 5X points with hotels"
  },
  "wellsfargo-choice-privileges": {
   "seen": "2026-12-27",

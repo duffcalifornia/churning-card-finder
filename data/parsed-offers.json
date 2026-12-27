@@ -85,7 +85,7 @@
   "issuer": "chase",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "Earn 100,000 points after you spend $6,000 on purchases in the first 3 months from account opening",
+  "sourceText": "Earn 100,000 points after you spend $6,000 in purchases in the first 3 months from account opening",
   "seenOn": "2026-12-27",
   "parsed": {
    "kind": "standard",
@@ -580,7 +580,7 @@
   "issuer": "chase",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "get a $150 Strike through $200 Amazon Gift Card instantly loaded into your Amazon account's Gift Card Balance on approval of your credit card application",
+  "sourceText": "get a $150 $200 Amazon Gift Card instantly loaded into your Amazon account's Gift Card Balance on approval of your credit card application",
   "seenOn": "2026-12-27",
   "parsed": {
    "kind": "standard",
@@ -676,7 +676,7 @@
   "issuer": "chase",
   "cardKind": "business",
   "hasWelcomeOffer": true,
-  "sourceText": "Earn 150,000 200,000 points after you spend $30,000 on purchases in your first 6 months from account opening",
+  "sourceText": "Earn 150,000 strike through 200,000 points after you spend $30,000 on purchases in your first 6 months from account opening",
   "seenOn": "2026-12-27",
   "parsed": {
    "kind": "standard",
@@ -1481,15 +1481,15 @@
   "issuer": "citi",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "Earn $200 cash back bonus after $1,500 in purchases in the first 6 months of account opening",
+  "sourceText": "Earn $200 cash back bonus after $750 in purchases in the first 3 months of account opening",
   "seenOn": "2026-12-27",
   "parsed": {
    "kind": "standard",
    "points": null,
    "cashBack": 200.0,
    "freeNightAwards": 0,
-   "minSpend": 1500.0,
-   "windowMonths": 6,
+   "minSpend": 750.0,
+   "windowMonths": 3,
    "additionalTiers": [],
    "ceiling": false,
    "notes": [],
@@ -1767,7 +1767,7 @@
   "issuer": "capone",
   "cardKind": "business",
   "hasWelcomeOffer": true,
-  "sourceText": "Earn 150K bonus miles when you spend $40K, plus another 150K miles when you spend $120K",
+  "sourceText": "earn 150K bonus miles when you spend $40K and receive an additional 150K miles and a $1K travel credit when you reach $120K in spend",
   "seenOn": "2026-12-27",
   "parsed": {
    "kind": "standard",
@@ -1844,7 +1844,7 @@
   "issuer": "wellsfargo",
   "cardKind": "personal",
   "hasWelcomeOffer": true,
-  "sourceText": "Earn 60,000 bonus points when you spend $4,000 in purchases in the first 3 months 1 - that\u2019s $600 toward your next trip $95 Annual Fee Important Credit Terms Apply now Offers may differ from time to time and depend on the marketing channel",
+  "sourceText": "Earn 60,000 bonus points when you spend $4,000 in purchases in the first 3 months 1 \u2013 that\u2019s $600 toward your next trip $95 Annual Fee Important credit terms Apply now Offers may differ from time to time and depend on the marketing channel",
   "seenOn": "2026-12-27",
   "parsed": {
    "kind": "standard",

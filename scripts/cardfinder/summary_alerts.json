@@ -1,1 +1,12 @@
-{}
+{
+ "boa-student-travel-rewards": {
+  "summary": "20,000 points",
+  "ours": "25,000 points",
+  "since": "2026-12-27"
+ },
+ "boa-unlimited-cash": {
+  "summary": "$200",
+  "ours": "$250",
+  "since": "2026-12-27"
+ }
+}

@@ -1883,8 +1883,8 @@
    "cashBack": 200.0
   },
   "typicalMinSpend": {
-   "amount": 1500.0,
-   "months": 6
+   "amount": 750.0,
+   "months": 3
   },
   "bonusRules": {
    "cooldownMonths": 48,
