@@ -23,12 +23,26 @@ BoA blocks the headless browser, and its personal card pages are empty templates
 
 - its business cards (the `still_read` list in `cardfinder/registry.py`) are read from business.bankofamerica.com with plain
   requests, which that site answers with the full offer;
-- the two Atmos personal cards, Ascent and Summit, are read from Alaska's own card page (`cardfinder/hotels.py`);
+- the two Atmos personal cards, Ascent and Summit, are read from Alaska's own card page, and Norwegian's from ncl.com
+  (`cardfinder/hotels.py`);
 - the other personal cards are marked stale and their offers are not read. Their pages do answer plain requests with the
   one-line summary meant for search engines, and some name the bonus amount. The daily run compares it with the offer we show
   and comments on issue 1, once for each disagreement, so you know to look (`cardfinder/summaries.py`). It never changes an offer.
 
-For any of those other BoA cards, put a change in `cardfinder/manual_offers.json`, keyed by card id:
+To update those other cards, open each card's page in your own browser (a private window, so you see the public offer and
+not one targeted at you), wait for the offer to appear, save the page, and run:
+
+```
+git pull
+python3 scripts/read_saved_pages.py ~/Downloads/boa            # a folder, or the saved files themselves
+python3 scripts/read_saved_pages.py --card boa-travel-rewards --text "Earn 25,000 online bonus points after ..."   # or paste the wording
+```
+
+It works out which card each file is, shows the old and new offer side by side, and changes nothing until you say yes (`--dry-run`
+never does). Then it writes `cardfinder/manual_offers.json`, rebuilds `data/`, adds the changelog line and runs the tests;
+you review the diff and commit. It reads what Chrome ("Webpage, Complete", "HTML Only" or "Single File"), Safari ("Web Archive") and Firefox save.
+
+What it writes, which you can also edit by hand, is an entry per card id:
 
 ```json
 {
@@ -41,7 +55,7 @@ For any of those other BoA cards, put a change in `cardfinder/manual_offers.json
 ```
 
 (An example of the format, not a verified offer.) `text` is the offer as the issuer words it, `checkedOn` is the day you
-checked it, and `fee` is optional. Then run `python3 scripts/parse_offers.py`, `python3 scripts/build_cards.py` and the
+checked it, and `fee` is optional. After editing it by hand, run `python3 scripts/parse_offers.py`, `python3 scripts/build_cards.py` and the
 tests, and commit.
 
 ## Turning offers into numbers

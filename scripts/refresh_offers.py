@@ -87,16 +87,16 @@ def _write_cache_files(offers, fees, waived):
 
 
 def _read_hotel_sites(wanted_ids, delay):
-    """Read the partner programs' own card pages (IHG, Hilton, Marriott, Alaska) for the wanted cards. The hotels need a
-    real browser: they refuse plain requests. Alaska's page is read with an ordinary plain request. Never raises and never fails the run: a hotel page we cannot read just leaves each card
+    """Read the partner programs' own card pages (IHG, Hilton, Marriott, Alaska, Norwegian) for the wanted cards. The hotels
+    need a real browser: they refuse plain requests. Alaska's and Norwegian's pages are read with an ordinary plain request. Never raises and never fails the run: a hotel page we cannot read just leaves each card
     with the issuer's offer, so the problem is reported as a warning (an Actions annotation) instead."""
-    results = read_sites([s for s in HOTEL_SITES if s.page_data], HttpFetcher(delay=delay), wanted_ids)
+    results = read_sites([s for s in HOTEL_SITES if s.plain], HttpFetcher(delay=delay), wanted_ids)
     if not RenderedFetcher.available():
         print("::warning::Hotel card pages not read: Playwright is not installed.", flush=True)
     else:
         browser = RenderedFetcher(user_agent=BROWSER_USER_AGENT, channel="chromium")
         try:
-            results += read_sites([s for s in HOTEL_SITES if not s.page_data], CachingFetcher(browser), wanted_ids, sleep=time.sleep, delay=delay)
+            results += read_sites([s for s in HOTEL_SITES if not s.plain], CachingFetcher(browser), wanted_ids, sleep=time.sleep, delay=delay)
         except Exception as e:  # a browser that will not start must not take down the issuer refresh
             print(f"::warning::Hotel card pages not read: {type(e).__name__}: {e}", flush=True)
         finally:
