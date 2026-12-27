@@ -57,7 +57,9 @@ ISSUERS = {
         # those addresses directly (render=False). Going through the old www addresses, which only redirect there, failed
         # every business card on five days in December 2026 when www answered GitHub's runner with 403.
         # The two Atmos personal cards come from Alaska's own page (hotels.py). Every other personal card is not requested:
-        # enter its changes by hand in manual_offers.json.
+        # enter its changes by hand in manual_offers.json. Their pages do answer plain requests with a one-line summary, which
+        # is only compared with the offer we show, to say when to look (summaries.py).
+        check_summaries=True,
         paused="Bank of America blocks our automated reads of this card; the offer shown is the last one read or entered by hand.",
         still_read=("boa-business-unlimited-cash", "boa-business-customized-cash", "boa-business-travel-rewards", "boa-alaska-business",
                     "boa-business-platinum-plus", "boa-business-unlimited-cash-secured"),

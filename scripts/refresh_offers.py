@@ -44,7 +44,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from cardfinder import health  # noqa: E402
+from cardfinder import health, summaries  # noqa: E402
 from cardfinder.build import build_parsed_offers  # noqa: E402
 from cardfinder.changelog import fee_change_entry, offer_change_entry, prepend_changelog_entry, remember_offer_values  # noqa: E402
 from cardfinder.cli import format_report, run, run_by_issuer, select_cards, split_paused  # noqa: E402
@@ -66,6 +66,7 @@ WAIVED_PATH = os.path.join(HERE, "cardfinder", "last_known_fee_waived.json")
 CHANGELOG_PATH = os.path.join(ROOT, "CHANGELOG.md")
 REJECTS_PATH = os.path.join(HERE, "cardfinder", "candidate_rejects.json")
 UNREAD_PATH = os.path.join(HERE, "cardfinder", "unread_cards.json")
+SUMMARY_ALERTS_PATH = os.path.join(HERE, "cardfinder", "summary_alerts.json")
 RECENT_VALUES_PATH = os.path.join(HERE, "cardfinder", "recent_offer_values.json")
 
 
@@ -120,6 +121,32 @@ def _partner_only_results(hotel_results, partner_only):
                 out.append(CardResult(cid, partner_only[cid], "found") if cid in read else
                            CardResult(cid, partner_only[cid], "not_found", attempts=[Attempt("partner", site.url, f"error: {site.site} page: {site.status}")]))
     return out
+
+
+def _summary_cards(cards):
+    """Of these paused cards, the ones whose page summary is worth comparing: they have an offer, and no partner page."""
+    partner_read = {cid for s in HOTEL_SITES for cid in s.cards}
+    return [c for c in cards if ISSUERS[c.issuer].check_summaries and c.expected and c.urls
+            and c.id in LAST_KNOWN_OFFERS and c.id not in partner_read]
+
+
+def _check_summaries(cards, delay, today):
+    """(state, Markdown lines for disagreements not raised before). Prints what it saw. Never fails the run."""
+    state = _load_json(SUMMARY_ALERTS_PATH, {})
+    try:
+        read, problems = summaries.read_summaries(cards, HttpFetcher(delay=delay, retries=0))
+        after, new = summaries.compare(read, LAST_KNOWN_OFFERS, state, today)
+        name_of, url_of = {c.id: c.names[0] for c in cards}, {c.id: c.urls[0] for c in cards}
+        named = sum(1 for d in read.values() if summaries.bonus_in(d))
+        print(f"Page summaries: {len(read)} of {len(cards)} paused cards read, {named} name a bonus.", flush=True)
+        if problems:
+            print(f"::warning::Page summaries not read for some paused cards: {'; '.join(problems)}", flush=True)
+        for line in summaries.describe(after, [cid for cid in after if cid in url_of], LAST_KNOWN_OFFERS, name_of, url_of):
+            print(f"::warning::Check this offer by hand: {line[2:].replace('**', '')}", flush=True)
+        return after, summaries.describe(after, new, LAST_KNOWN_OFFERS, name_of, url_of)
+    except Exception as e:
+        print(f"::warning::Page summaries not checked: {type(e).__name__}: {e}", flush=True)
+        return state, []
 
 
 def _load_json(path, default):
@@ -183,6 +210,7 @@ def main(argv=None):
     ap.add_argument("--dry-run", action="store_true", help="check and report only; write nothing, rebuild nothing")
     ap.add_argument("--missing-file", help="write the cards that could not be found to this JSON file, for report_missing_cards.py")
     ap.add_argument("--attention-file", help="when the run needs a person, write why to this Markdown file (the workflow posts it)")
+    ap.add_argument("--summary-file", help="when a paused card's page summary newly disagrees with our offer, write it to this Markdown file (the workflow posts it)")
     ap.add_argument("--new-cards-file", help="also look for untracked cards, and write any found to this JSON file, for report_new_cards.py")
     args = ap.parse_args(argv)
 
@@ -191,12 +219,14 @@ def main(argv=None):
         sys.exit("No cards match.")
     wanted_ids = {c.id for c in cards if c.expected}   # before paused issuers are dropped: a hotel page is not the issuer's site
     partner_only = {}
+    summary_cards = []
     if not args.include_paused:
         everyone = cards
         cards, paused = split_paused(cards, ISSUERS)
         for issuer, reason in paused.items():
             print(f"Skipping {issuer}: {reason}", file=sys.stderr)
         partner_only = {c.id: c.names[0] for c in everyone if c not in cards}
+        summary_cards = _summary_cards([c for c in everyone if c not in cards])
         if not cards:
             sys.exit("Nothing to check: every selected issuer is paused (see above).")
 
@@ -225,10 +255,13 @@ def main(argv=None):
             print(format_report([r]).split("\n\nSummary")[0], flush=True)
 
     # The hotel pages are separate sites entirely, so they are read alongside the issuers rather than after them.
-    with ThreadPoolExecutor(max_workers=1) as hotel_pool:
+    today = datetime.date.today().isoformat()
+    with ThreadPoolExecutor(max_workers=2) as hotel_pool:
+        summary_check = hotel_pool.submit(_check_summaries, summary_cards, args.delay, today) if summary_cards else None
         hotels = hotel_pool.submit(lambda: [] if args.no_render else _read_hotel_sites(wanted_ids, args.delay))
         results = run_by_issuer(cards, check_issuer, workers=args.workers)
         hotel_results = hotels.result()
+        summary_state, summary_lines = summary_check.result() if summary_check else (None, [])
     proposals = [p for issuer in sorted(found_new) for p in found_new[issuer][0]]
     new_rejects = {u: d for issuer in sorted(found_new) for u, d in found_new[issuer][1].items()}
 
@@ -239,7 +272,6 @@ def main(argv=None):
     if reviewable:
         print(f"Not found, left for the owner to review: {', '.join(r.name for r in reviewable)}. Their last known data is kept.")
 
-    today = datetime.date.today().isoformat()
     name_of = {c.id: c.names[0] for c in CARDS}
     checked = results + _partner_only_results(hotel_results, partner_only)
     unread = health.prune(health.update(_load_json(UNREAD_PATH, {}), checked, {r.card_id for r in reviewable}, today), issuer_of)
@@ -263,6 +295,13 @@ def main(argv=None):
     with open(UNREAD_PATH, "w") as f:
         json.dump(unread, f, indent=1)
         f.write("\n")
+    if summary_state is not None:
+        with open(SUMMARY_ALERTS_PATH, "w") as f:
+            json.dump(summary_state, f, indent=1)
+            f.write("\n")
+    if args.summary_file and summary_lines:
+        with open(args.summary_file, "w") as f:
+            f.write("\n".join(summary_lines) + "\n")
     if args.missing_file:
         found_ids = [r.card_id for r in results if r.status in ("found", "found_via_fallback")]
         url_of = {c.id: (c.urls[0] if c.urls else None) for c in CARDS}
