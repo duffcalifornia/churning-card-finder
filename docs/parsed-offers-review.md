@@ -28,7 +28,7 @@ Built by scripts/parse_offers.py from the offer texts read on issuer pages. Rows
 | Iberia Visa Signature Card | 75,000 | - | - | $5,000 | 3 | - | - |  |
 | Disney Visa Card | - | $150 | - | $500 | 3 | - | - |  |
 | Disney Premier Visa Card | - | $300 | - | $500 | 3 | - | - |  |
-| Disney Inspire Visa Card | - | $300 | - | - | - | - | - | awarded on approval or first use, no spend requirement |
+| Disney Inspire Visa Card | - | $500 | - | $1,000 | 3 | - | - |  |
 | Prime Visa Credit Card | - | $200 | - | - | - | - | - | awarded on approval or first use, no spend requirement |
 | Amazon Visa Credit Card | - | $60 | - | - | - | - | - | awarded on approval or first use, no spend requirement |
 | Instacart Mastercard | - | $50 | - | - | - | - | - | awarded on approval or first use, no spend requirement |
